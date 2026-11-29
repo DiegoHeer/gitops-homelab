@@ -15,11 +15,6 @@
   "schedule": ["before 7am on Monday"],
   "packageRules": [
     {
-      "description": "Group updates per compose stack: ai",
-      "matchFileNames": ["services/ai/**"],
-      "groupName": "ai stack"
-    },
-    {
       "description": "Group updates per compose stack: backups",
       "matchFileNames": ["services/backups/**"],
       "groupName": "backups stack"

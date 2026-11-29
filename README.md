@@ -42,7 +42,6 @@ molecule/           # Ansible role testing (one scenario per role)
 | **Tools** | IT-Tools, BentoPDF, Docuseal, Tandoor + PostgreSQL, Speedtest Tracker, ConvertX, Linkding |
 | **Collaboration** | Mattermost + PostgreSQL, Grist |
 | **Dashboards** | Homarr, Glance, LaraPaper (TRMNL BYOS) |
-| **AI** | n8n + PostgreSQL |
 | **Security** | Frigate (NVR) |
 | **Games** | RomM + MariaDB |
 | **Backups** | Zerobyte |
@@ -103,7 +102,7 @@ hostname — no Cloudflare dashboard work (see [ADR 0019](docs/adr/0019-wildcard
 - **Local-only** (default): the service's Traefik router matches
   `svc.local.dynabase.nl`. Resolved by Pi-hole on the LAN; never traverses the tunnel.
 - **Public**: add a second router matching `svc.dynabase.nl` with
-  `entrypoints=https` and `tls=true` (follow the `*-external` pattern, e.g. n8n).
+  `entrypoints=https` and `tls=true` (follow the `*-external` pattern, e.g. seerr).
   The tunnel's wildcard ingress routes it to Traefik, and `herald`
   auto-creates the proxied Cloudflare DNS record (see [ADR 0036](docs/adr/0036-herald-replaces-cloudflare-companion.md))
   — no dashboard, no manual DNS.
@@ -305,7 +304,7 @@ There are two classes of secret with different handling.
 
 ### Per-stack service env — SOPS + age (committed to git)
 
-Each DocoCD-managed stack has a `services/<cat>/secrets.enc.env` (or per-service split like `services/ai/n8n.enc.env`). It's encrypted with the age recipient in [`.sops.yaml`](.sops.yaml); only someone with the secret age key can decrypt. The host has that key because Ansible plants it from vault on bootstrap.
+Each DocoCD-managed stack has a `services/<cat>/secrets.enc.env` (or per-service split like `services/tools/pricebuddy.enc.env`). It's encrypted with the age recipient in [`.sops.yaml`](.sops.yaml); only someone with the secret age key can decrypt. The host has that key because Ansible plants it from vault on bootstrap.
 
 Edit directly with SOPS:
 

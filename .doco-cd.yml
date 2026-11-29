@@ -24,10 +24,6 @@ name: backups
 working_dir: services/backups
 webhook_filter: "^refs/heads/main$"
 ---
-name: ai
-working_dir: services/ai
-webhook_filter: "^refs/heads/main$"
----
 name: storage
 working_dir: services/storage
 webhook_filter: "^refs/heads/main$"

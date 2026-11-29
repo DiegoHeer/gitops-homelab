@@ -12,7 +12,6 @@
             - jellyfin/jellyfin
             - nextcloud/server
             - mattermost/mattermost
-            - n8n-io/n8n
             - blakeblackshear/frigate
             - traefik/traefik
             - authelia/authelia
