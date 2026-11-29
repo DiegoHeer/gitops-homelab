@@ -66,6 +66,13 @@ identity_providers:
           - policy: 'one_factor'
             subject:
               - 'group:admins'
+      # Outline auto-creates a member for any user the IdP lets through.
+      outline_users:
+        default_policy: 'deny'
+        rules:
+          - policy: 'one_factor'
+            subject:
+              - 'group:outline'
     clients:
       - client_id: 'grist'
         client_name: 'Grist'
@@ -114,3 +121,24 @@ identity_providers:
           - 'openid'
           - 'profile'
           - 'email'
+      - client_id: 'outline'
+        client_name: 'Outline'
+        client_secret: '$pbkdf2-sha512$310000$56JXAPJw.SVi070U9m73WQ$5fiOBG7afnAd6MmNjg3Wfhki0VNoTsq/iP89rluXlHtdBbdQa/sFo3uyzxGhVeO6s0U7pnDVfHgpAgZY.BXaqw'
+        public: false
+        consent_mode: 'implicit'
+        authorization_policy: 'outline_users'
+        require_pkce: false
+        # Outline posts the client secret in the token-request body.
+        token_endpoint_auth_method: 'client_secret_post'
+        redirect_uris:
+          - 'https://outline.dynabase.nl/auth/oidc.callback'
+        scopes:
+          - 'openid'
+          - 'offline_access'
+          - 'profile'
+          - 'email'
+        response_types:
+          - 'code'
+        grant_types:
+          - 'authorization_code'
+          - 'refresh_token'

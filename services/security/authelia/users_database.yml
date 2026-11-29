@@ -8,6 +8,16 @@ users:
     email: 'diegojonathanheer@gmail.com'
     groups:
       - 'admins'
+      - 'outline'
+  jeroenesseveld:
+    disabled: false
+    displayname: 'Jeroen Esseveld'
+    # Random throwaway hash: sets a real password via "Reset password" (emailed code).
+    password: '$argon2id$v=19$m=65536,t=3,p=4$Eg7MD9mPXLmUsHTxRWHm+A$P0+be2LfFmdaw6Cw7j2+j03cu1ACViuACdz7039hQQ4'
+    email: 'jeroenesseveld@gmail.com'
+    groups:
+      - 'users'
+      - 'outline'
   super:
     disabled: false
     displayname: 'Super'
