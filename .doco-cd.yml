@@ -24,10 +24,6 @@ name: backups
 working_dir: services/backups
 webhook_filter: "^refs/heads/main$"
 ---
-name: ai
-working_dir: services/ai
-webhook_filter: "^refs/heads/main$"
----
 name: storage
 working_dir: services/storage
 webhook_filter: "^refs/heads/main$"
@@ -58,8 +54,4 @@ webhook_filter: "^refs/heads/main$"
 ---
 name: collaboration
 working_dir: services/collaboration
-webhook_filter: "^refs/heads/main$"
----
-name: design
-working_dir: services/design
 webhook_filter: "^refs/heads/main$"

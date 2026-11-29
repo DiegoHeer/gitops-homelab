@@ -15,11 +15,6 @@
   "schedule": ["before 7am on Monday"],
   "packageRules": [
     {
-      "description": "Group updates per compose stack: ai",
-      "matchFileNames": ["services/ai/**"],
-      "groupName": "ai stack"
-    },
-    {
       "description": "Group updates per compose stack: backups",
       "matchFileNames": ["services/backups/**"],
       "groupName": "backups stack"
@@ -28,11 +23,6 @@
       "description": "Group updates per compose stack: dashboards",
       "matchFileNames": ["services/dashboards/**"],
       "groupName": "dashboards stack"
-    },
-    {
-      "description": "Group updates per compose stack: design",
-      "matchFileNames": ["services/design/**"],
-      "groupName": "design stack"
     },
     {
       "description": "Group updates per compose stack: games",
