@@ -96,6 +96,83 @@ services:
       - "traefik.http.routers.grist-external.tls=true"
       - "traefik.http.services.grist.loadbalancer.server.port=9999"
 
+  outline:
+    container_name: outline
+    image: outlinewiki/outline:1.13.0
+    restart: unless-stopped
+    env_file: outline.enc.env
+    environment:
+      - TZ=Europe/Amsterdam
+      - URL=https://outline.dynabase.nl
+      - PORT=3000
+      - REDIS_URL=redis://outline_redis:6379
+      - PGSSLMODE=disable
+      - FORCE_HTTPS=false
+      - FILE_STORAGE=local
+      - FILE_STORAGE_LOCAL_ROOT_DIR=/var/lib/outline/data
+      - OIDC_CLIENT_ID=outline
+      # Manual endpoints, not OIDC_ISSUER_URL: with discovery Outline ignores OIDC_LOGOUT_URI
+      # (Authelia advertises no end_session_endpoint), so logout would sign straight back in.
+      - OIDC_AUTH_URI=https://auth.dynabase.nl/api/oidc/authorization
+      - OIDC_TOKEN_URI=https://auth.dynabase.nl/api/oidc/token
+      - OIDC_USERINFO_URI=https://auth.dynabase.nl/api/oidc/userinfo
+      - OIDC_LOGOUT_URI=https://auth.dynabase.nl/logout
+      - OIDC_USERNAME_CLAIM=preferred_username
+      - OIDC_DISPLAY_NAME=Authelia
+      - OIDC_SCOPES=openid offline_access profile email
+    volumes:
+      - /home/diego/services_data/collaboration/outline/data:/var/lib/outline/data
+    depends_on:
+      outline_postgres:
+        condition: service_healthy
+      outline_redis:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:3000/_health | grep -q OK"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.outline-external.rule=Host(`outline.dynabase.nl`)"
+      - "traefik.http.routers.outline-external.entrypoints=https"
+      - "traefik.http.routers.outline-external.tls=true"
+      - "traefik.http.services.outline.loadbalancer.server.port=3000"
+
+  outline_postgres:
+    container_name: outline_postgres
+    image: postgres:18.7-alpine
+    restart: unless-stopped
+    env_file: outline.enc.env
+    environment:
+      - POSTGRES_USER=outline
+      - POSTGRES_DB=outline
+    volumes:
+      - /home/diego/services_data/collaboration/outline/postgres:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U outline -d outline"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  outline_redis:
+    container_name: outline_redis
+    image: redis:8.10.3-alpine
+    restart: unless-stopped
+    volumes:
+      - /home/diego/services_data/collaboration/outline/redis:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
 networks:
   default:
     external: true
