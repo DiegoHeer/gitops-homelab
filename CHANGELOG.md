@@ -3,6 +3,35 @@
 All notable changes to this homelab are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versioning uses CalVer (`YYYY.MM.N`).
+## [2026.12.0] - 2026-12-01
+
+### Added
+
+- Config|Add: ADR 0040 for rustfs single-disk mode
+- Services|Add: included outline as shared knowledge base
+
+### Changed
+
+- Config|Update: regenerate CHANGELOG for 2026.11.0
+- Config|Update: upgraded rustfs from 1.0.0-alpha.94 to 1.0.5
+- Services|Migrate: moved rustfs to single-disk mode
+- Services|Update: capped rustfs memory at 2G
+- Config|Update: disabled renovate auto-merge for rustfs
+- Config|Update: added outline OIDC client and jeroenesseveld user to authelia
+
+### Fixed
+
+- Services|Fix: bypassed rustfs 1.0.5 distinct-disk check for single-disk volumes
+- Services|Fix: allowed rustfs OIDC calls to the LAN-resolved Authelia origin
+- Services|Fix: pointed rustfs logs mount at the 1.0.x log directory
+- Services|Fix: removed nonexistent le certresolver from uptime-kuma
+
+### Removed
+
+- Services|Remove: removed filebrowser from storage stack
+- Services|Remove: removed n8n and the ai stack
+- Services|Remove: removed penpot and the design stack
+
 ## [2026.11.0] - 2026-10-29
 
 ### Added
