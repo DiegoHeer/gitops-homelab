@@ -97,7 +97,7 @@ services:
       - TZ=Europe/Amsterdam
       - VPN_SERVICE_PROVIDER=surfshark
       - VPN_TYPE=openvpn
-      - SERVER_COUNTRIES=Netherlands
+      - SERVER_CITIES=Amsterdam,Brussels,Frankfurt am Main
     healthcheck:
       test: /gluetun-entrypoint healthcheck
       interval: 10s
