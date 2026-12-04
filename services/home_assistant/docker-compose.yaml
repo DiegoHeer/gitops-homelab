@@ -1,7 +1,7 @@
 services:
   homeassistant:
     container_name: homeassistant
-    image: ghcr.io/home-assistant/home-assistant:2026.11.2
+    image: ghcr.io/home-assistant/home-assistant:2026.12.0
     restart: unless-stopped
     volumes:
       - /home/diego/services_data/home_assistant/homeassistant/config:/config
@@ -64,7 +64,7 @@ services:
 
   openthread_border_router:
     container_name: openthread_border_router
-    image: ghcr.io/ownbee/hass-otbr-docker:v0.4.0
+    image: ghcr.io/ownbee/hass-otbr-docker:v0.5.0
     restart: unless-stopped
     privileged: true
     network_mode: host
@@ -136,7 +136,7 @@ services:
   # reaches it via the file provider rather than Docker labels. See ADR 0023, 0025.
   netalertx:
     container_name: netalertx
-    image: ghcr.io/jokob-sk/netalertx:26.10.28
+    image: ghcr.io/jokob-sk/netalertx:26.11.1
     restart: unless-stopped
     network_mode: host
     cap_add:
