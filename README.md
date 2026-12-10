@@ -40,7 +40,7 @@ molecule/           # Ansible role testing (one scenario per role)
 | **Storage** | Nextcloud + MariaDB, Rustfs |
 | **Photos** | Immich (server + ML), Redis, PostgreSQL (VectorChord) |
 | **Tools** | IT-Tools, BentoPDF, Docuseal, Tandoor + PostgreSQL, Speedtest Tracker, ConvertX, Linkding |
-| **Collaboration** | Mattermost + PostgreSQL, Grist |
+| **Collaboration** | Mattermost + PostgreSQL, Grist, Outline + PostgreSQL + Redis, DeckView |
 | **Dashboards** | Homarr, Glance, LaraPaper (TRMNL BYOS) |
 | **Security** | Frigate (NVR) |
 | **Games** | RomM + MariaDB |

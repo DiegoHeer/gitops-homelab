@@ -173,6 +173,39 @@ services:
       timeout: 5s
       retries: 5
 
+  deckview:
+    container_name: deckview
+    image: ghcr.io/diegoheer/deckview:1.0.0
+    restart: unless-stopped
+    env_file: deckview.enc.env
+    environment:
+      - TZ=Europe/Amsterdam
+      - APP_URL=https://deckview.dynabase.nl
+      - OIDC_ISSUER=https://auth.dynabase.nl
+      - OIDC_CLIENT_ID=deckview
+      # Authelia has no end_session_endpoint; without this, sign-out signs straight back in.
+      - OIDC_LOGOUT_URL=https://auth.dynabase.nl/logout
+      - OIDC_PROVIDER_NAME=Authelia
+      - SMTP_HOST=smtp.gmail.com
+      - SMTP_PORT=587
+      - SMTP_USER=diegojonathanheer@gmail.com
+      - SMTP_FROM=DeckView <diegojonathanheer@gmail.com>
+    volumes:
+      - /home/diego/services_data/collaboration/deckview/data:/data
+    healthcheck:
+      # The image has no curl or wget.
+      test: ["CMD", "node", "-e", "fetch('http://localhost:3000/api/health').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.deckview-external.rule=Host(`deckview.dynabase.nl`)"
+      - "traefik.http.routers.deckview-external.entrypoints=https"
+      - "traefik.http.routers.deckview-external.tls=true"
+      - "traefik.http.services.deckview.loadbalancer.server.port=3000"
+
 networks:
   default:
     external: true
