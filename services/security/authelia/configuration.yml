@@ -142,3 +142,16 @@ identity_providers:
         grant_types:
           - 'authorization_code'
           - 'refresh_token'
+      # Every Authelia user may sign in: DeckView's own invite list is the gate.
+      - client_id: 'deckview'
+        client_name: 'DeckView'
+        client_secret: '$pbkdf2-sha512$310000$MhDGU2uD0vq0kPFKqayUcQ$gFXYmnN4BIL5p0DgxGvOWryTHAkwZqz4q5Pq1tV4KC0L6XTAsSz1IetHBa5WMzhp9pifa0UDajHoWvjsfIIsMw'
+        public: false
+        consent_mode: 'implicit'
+        authorization_policy: 'one_factor'
+        redirect_uris:
+          - 'https://deckview.dynabase.nl/api/auth/callback/oidc'
+        scopes:
+          - 'openid'
+          - 'profile'
+          - 'email'
