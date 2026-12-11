@@ -149,9 +149,12 @@ identity_providers:
         public: false
         consent_mode: 'implicit'
         authorization_policy: 'one_factor'
+        require_pkce: true
+        pkce_challenge_method: 'S256'
         redirect_uris:
           - 'https://deckview.dynabase.nl/api/auth/callback/oidc'
         scopes:
           - 'openid'
           - 'profile'
           - 'email'
+        token_endpoint_auth_method: 'client_secret_post'
