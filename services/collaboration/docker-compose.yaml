@@ -175,7 +175,7 @@ services:
 
   deckview:
     container_name: deckview
-    image: ghcr.io/diegoheer/deckview:1.0.0
+    image: ghcr.io/diegoheer/deckview:1.1.0
     restart: unless-stopped
     env_file: deckview.enc.env
     environment:
