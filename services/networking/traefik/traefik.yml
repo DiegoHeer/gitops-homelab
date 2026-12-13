@@ -14,6 +14,11 @@ entryPoints:
           scheme: https
   https:
     address: ":443"
+    # Traefik v3 cancels a request after 60 s by default (code 499). Postgres
+    # base backups upload large parts to RustFS that can take longer.
+    transport:
+      respondingTimeouts:
+        readTimeout: 600s
 serversTransport:
   insecureSkipVerify: true
 providers:
