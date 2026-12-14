@@ -42,7 +42,7 @@ services:
 
   larapaper:
     container_name: larapaper
-    image: ghcr.io/usetrmnl/larapaper:0.51.0
+    image: ghcr.io/usetrmnl/larapaper:0.51.1
     restart: unless-stopped
     env_file: secrets.enc.env
     environment:
