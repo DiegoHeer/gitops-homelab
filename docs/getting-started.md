@@ -108,6 +108,8 @@ sudo tailscale up --advertise-routes=192.168.1.0/24  # your LAN subnet
 
 Approve the subnet route in the Tailscale admin console, and put the server's Tailscale IP in the `TAILSCALE_SERVER_IP` secret. Until then, the Configure and Restore workflows cannot reach the server.
 
+To reach `*.local.<yourdomain>` over Tailscale away from home, add a DNS-only Cloudflare record `*.local.<yourdomain>` of type `A` pointing at the server's Tailscale IP ([ADR 0041](adr/0041-public-dns-for-local-names-via-tailscale.md)). Do not add a Tailscale split-DNS rule to Pi-hole: it breaks on guest networks that also use your LAN subnet.
+
 ## Step 10 — Point the GitHub webhook at DocoCD
 
 In your fork → Settings → Webhooks, add a webhook pointing to your DocoCD endpoint (exposed via the Cloudflare Tunnel), using the `WEBHOOK_SECRET` you set in Step 6. After the first push to `main`, DocoCD takes over and reconciles every stack in [`.doco-cd.yml`](../.doco-cd.yml).
