@@ -101,6 +101,8 @@ hostname — no Cloudflare dashboard work (see [ADR 0019](docs/adr/0019-wildcard
 
 - **Local-only** (default): the service's Traefik router matches
   `svc.local.dynabase.nl`. Resolved by Pi-hole on the LAN; never traverses the tunnel.
+  Away from home, public DNS resolves it to the server's Tailscale IP, so it works
+  over Tailscale on any network (see [ADR 0041](docs/adr/0041-public-dns-for-local-names-via-tailscale.md)).
 - **Public**: add a second router matching `svc.dynabase.nl` with
   `entrypoints=https` and `tls=true` (follow the `*-external` pattern, e.g. seerr).
   The tunnel's wildcard ingress routes it to Traefik, and `herald`
