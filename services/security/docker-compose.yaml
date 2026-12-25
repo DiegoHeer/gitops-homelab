@@ -64,6 +64,30 @@ services:
       - "traefik.http.routers.authelia-external.tls=true"
       - "traefik.http.services.authelia.loadbalancer.server.port=9091"
 
+  pocket_id:
+    # OIDC provider replacing authelia; both run until every app has moved. See ADR 0042.
+    container_name: pocket_id
+    image: ghcr.io/pocket-id/pocket-id:v3.4.0
+    restart: unless-stopped
+    user: "1000:1000"
+    env_file: secrets.enc.env
+    environment:
+      - APP_URL=https://pocketid.dynabase.nl
+    volumes:
+      - /home/diego/services_data/security/pocket_id/data:/app/data
+    healthcheck:
+      test: ["CMD", "/app/pocket-id", "healthcheck"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.pocket-id-external.rule=Host(`pocketid.dynabase.nl`)"
+      - "traefik.http.routers.pocket-id-external.entrypoints=https"
+      - "traefik.http.routers.pocket-id-external.tls=true"
+      - "traefik.http.services.pocket-id.loadbalancer.server.port=1411"
+
 networks:
   default:
     external: true

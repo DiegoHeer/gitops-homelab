@@ -17,6 +17,13 @@
         "ApiKey": "${HOMARR_API_KEY}"
       }
     },
+    "pocket-id": {
+      "type": "http",
+      "url": "https://pocketid.dynabase.nl/api/admin/mcp",
+      "headers": {
+        "X-API-Key": "${POCKET_ID_API_KEY}"
+      }
+    },
     "home-assistant": {
       "type": "http",
       "url": "https://ha-mcp.local.dynabase.nl${HA_MCP_SECRET_PATH}"
