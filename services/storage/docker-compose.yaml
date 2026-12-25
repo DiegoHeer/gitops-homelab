@@ -86,20 +86,20 @@ services:
       - RUSTFS_CONSOLE_ENABLE=true
       - RUSTFS_CORS_ALLOWED_ORIGINS=*
       - RUSTFS_CONSOLE_CORS_ALLOWED_ORIGINS=*
-      # Console SSO via Authelia — see ADR 0031.
+      # Console SSO via Pocket ID — see ADR 0031 and ADR 0042.
       - RUSTFS_BROWSER_REDIRECT_URL=https://rustfs-console.dynabase.nl
       - RUSTFS_IDENTITY_OPENID_ENABLE=on
       # Full discovery URL — RustFS does not append .well-known itself.
-      - RUSTFS_IDENTITY_OPENID_CONFIG_URL=https://auth.dynabase.nl/.well-known/openid-configuration
-      # auth.dynabase.nl resolves to a LAN IP; 1.0.x blocks private IdP origins unless allowlisted.
-      - RUSTFS_OUTBOUND_ALLOW_ORIGINS=https://auth.dynabase.nl
+      - RUSTFS_IDENTITY_OPENID_CONFIG_URL=https://pocketid.dynabase.nl/.well-known/openid-configuration
+      # pocketid.dynabase.nl resolves to a LAN IP; 1.0.x blocks private IdP origins unless allowlisted.
+      - RUSTFS_OUTBOUND_ALLOW_ORIGINS=https://pocketid.dynabase.nl
       - RUSTFS_IDENTITY_OPENID_CLIENT_ID=rustfs
       - RUSTFS_IDENTITY_OPENID_SCOPES=openid,profile,email
       - RUSTFS_IDENTITY_OPENID_REDIRECT_URI=https://rustfs-console.dynabase.nl/rustfs/admin/v3/oidc/callback/default
       - RUSTFS_IDENTITY_OPENID_REDIRECT_URI_DYNAMIC=off
-      - RUSTFS_IDENTITY_OPENID_DISPLAY_NAME=Authelia
+      - RUSTFS_IDENTITY_OPENID_DISPLAY_NAME=Pocket ID
       # Every authenticated user gets consoleAdmin, so the admins-only gate must
-      # live at Authelia (rustfs_admins policy).
+      # live at Pocket ID (rustfs client allows only the admins group).
       - RUSTFS_IDENTITY_OPENID_ROLE_POLICY=consoleAdmin
     volumes:
       # create_host_path: false so RustFS fails loudly on a missing data
