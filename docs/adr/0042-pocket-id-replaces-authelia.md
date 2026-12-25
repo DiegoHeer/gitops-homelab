@@ -17,7 +17,7 @@ native OIDC. Pocket ID v3 now has a built-in admin MCP server
 
 ## Decision
 
-Run **Pocket ID v3** at `id.dynabase.nl` as the single OIDC provider and
+Run **Pocket ID v3** at `pocketid.dynabase.nl` as the single OIDC provider and
 retire Authelia. Users, groups and OIDC clients live in Pocket ID's database
 and are managed through its UI or MCP server, not in git. The container,
 its routing and the `ENCRYPTION_KEY` (SOPS) stay in git.

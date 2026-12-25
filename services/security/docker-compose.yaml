@@ -72,7 +72,7 @@ services:
     user: "1000:1000"
     env_file: secrets.enc.env
     environment:
-      - APP_URL=https://id.dynabase.nl
+      - APP_URL=https://pocketid.dynabase.nl
     volumes:
       - /home/diego/services_data/security/pocket_id/data:/app/data
     healthcheck:
@@ -83,7 +83,7 @@ services:
       start_period: 15s
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.pocket-id-external.rule=Host(`id.dynabase.nl`)"
+      - "traefik.http.routers.pocket-id-external.rule=Host(`pocketid.dynabase.nl`)"
       - "traefik.http.routers.pocket-id-external.entrypoints=https"
       - "traefik.http.routers.pocket-id-external.tls=true"
       - "traefik.http.services.pocket-id.loadbalancer.server.port=1411"

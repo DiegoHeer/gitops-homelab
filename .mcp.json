@@ -19,7 +19,7 @@
     },
     "pocket-id": {
       "type": "http",
-      "url": "https://id.dynabase.nl/api/admin/mcp",
+      "url": "https://pocketid.dynabase.nl/api/admin/mcp",
       "headers": {
         "X-API-Key": "${POCKET_ID_API_KEY}"
       }
