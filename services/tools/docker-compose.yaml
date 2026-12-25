@@ -238,12 +238,12 @@ services:
     env_file: secrets.enc.env
     environment:
       - LD_CSRF_TRUSTED_ORIGINS=https://linkding.dynabase.nl
-      # OIDC-only: no LD_SUPERUSER_*, the account is created on first Authelia login.
+      # OIDC-only: no LD_SUPERUSER_*, the account is created on first Pocket ID login.
       - LD_ENABLE_OIDC=True
-      - OIDC_OP_AUTHORIZATION_ENDPOINT=https://auth.dynabase.nl/api/oidc/authorization
-      - OIDC_OP_TOKEN_ENDPOINT=https://auth.dynabase.nl/api/oidc/token
-      - OIDC_OP_USER_ENDPOINT=https://auth.dynabase.nl/api/oidc/userinfo
-      - OIDC_OP_JWKS_ENDPOINT=https://auth.dynabase.nl/jwks.json
+      - OIDC_OP_AUTHORIZATION_ENDPOINT=https://pocketid.dynabase.nl/authorize
+      - OIDC_OP_TOKEN_ENDPOINT=https://pocketid.dynabase.nl/api/oidc/token
+      - OIDC_OP_USER_ENDPOINT=https://pocketid.dynabase.nl/api/oidc/userinfo
+      - OIDC_OP_JWKS_ENDPOINT=https://pocketid.dynabase.nl/.well-known/jwks.json
       - OIDC_RP_CLIENT_ID=linkding
       - OIDC_USERNAME_CLAIM=preferred_username
     labels:
