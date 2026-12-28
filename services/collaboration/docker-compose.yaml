@@ -174,11 +174,11 @@ services:
     environment:
       - TZ=Europe/Amsterdam
       - APP_URL=https://deckview.dynabase.nl
-      - OIDC_ISSUER=https://auth.dynabase.nl
+      - OIDC_ISSUER=https://pocketid.dynabase.nl
       - OIDC_CLIENT_ID=deckview
-      # Authelia has no end_session_endpoint; without this, sign-out signs straight back in.
-      - OIDC_LOGOUT_URL=https://auth.dynabase.nl/logout
-      - OIDC_PROVIDER_NAME=Authelia
+      # DeckView hard-codes disableProviderLogout, so sign-out must hit Pocket ID's end-session itself.
+      - OIDC_LOGOUT_URL=https://pocketid.dynabase.nl/api/oidc/end-session?client_id=deckview&post_logout_redirect_uri=https%3A%2F%2Fdeckview.dynabase.nl%2Fsign-in
+      - OIDC_PROVIDER_NAME=Pocket ID
       - SMTP_HOST=smtp.gmail.com
       - SMTP_PORT=587
       - SMTP_USER=diegojonathanheer@gmail.com
