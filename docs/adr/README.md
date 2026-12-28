@@ -24,7 +24,7 @@ All initial ADRs are `Accepted` as of 2026-04-18.
 | [0015](0015-restic-zerobyte-backup-strategy.md) | Restic + Zerobyte for 3-2-1 backups | Accepted |
 | [0016](0016-tailscale-for-ci-access.md) | Tailscale for CI → homelab access | Accepted |
 | [0017](0017-lightweight-observability.md) | Lightweight observability over Prometheus stack | Accepted |
-| [0018](0018-authelia-oidc-for-exposed-services.md) | Authelia OIDC for authenticating exposed services | Accepted |
+| [0018](0018-authelia-oidc-for-exposed-services.md) | Authelia OIDC for authenticating exposed services | Superseded by 0042 |
 | [0019](0019-wildcard-tunnel-via-traefik.md) | Wildcard Cloudflare Tunnel via Traefik | Accepted |
 | [0020](0020-cloudflare-dns-companion.md) | Cloudflare DNS sync via traefik-cloudflare-companion | Superseded by 0036 |
 | [0021](0021-immich-data-media-location.md) | Immich media mounted at `/data` (upstream default) | Accepted |
@@ -37,7 +37,7 @@ All initial ADRs are `Accepted` as of 2026-04-18.
 | [0028](0028-netalertx-loaded-plugins-env-var.md) | NetAlertX's plugin roster is pinned via the `LOADED_PLUGINS` env var | Accepted |
 | [0029](0029-docker-log-rotation.md) | Docker log rotation via `daemon.json` | Accepted |
 | [0030](0030-retire-hd3-data-disk.md) | Retire the hd3 data disk | Accepted |
-| [0031](0031-rustfs-console-authelia-oidc.md) | RustFS console SSO via Authelia OIDC | Accepted |
+| [0031](0031-rustfs-console-authelia-oidc.md) | RustFS console SSO via Authelia OIDC | Superseded by 0042 |
 | [0032](0032-pause-stack-deploys-via-webhook-filter.md) | Pause stack deploys via `webhook_filter` | Superseded by 0033 |
 | [0033](0033-scale-zero-to-take-services-out-of-service.md) | `scale: 0` to take services out of service | Accepted |
 | [0034](0034-pricebuddy-postgres-and-env-file.md) | PriceBuddy runs on MySQL with `env_file`, not a mounted `.env` | Accepted |
@@ -48,7 +48,7 @@ All initial ADRs are `Accepted` as of 2026-04-18.
 | [0039](0039-trmnl-screen-as-one-larapaper-recipe.md) | TRMNL screen as one LaraPaper recipe, applied by script | Accepted |
 | [0040](0040-rustfs-single-disk-mode.md) | RustFS runs in single-disk mode on the OS SSD | Accepted |
 | [0041](0041-public-dns-for-local-names-via-tailscale.md) | Public DNS points `*.local` at the server's Tailscale IP | Accepted |
-| [0042](0042-pocket-id-replaces-authelia.md) | Pocket ID replaces Authelia as the OIDC provider | Proposed |
+| [0042](0042-pocket-id-replaces-authelia.md) | Pocket ID replaces Authelia as the OIDC provider | Accepted |
 
 ## Adding a new ADR
 

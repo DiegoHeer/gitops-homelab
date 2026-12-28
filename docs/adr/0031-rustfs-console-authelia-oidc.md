@@ -1,6 +1,6 @@
 # 0031 — RustFS console SSO via Authelia OIDC
 
-- **Status**: Accepted
+- **Status**: Superseded by 0042
 - **Date**: 2026-09-07
 - **Deciders**: Diego
 

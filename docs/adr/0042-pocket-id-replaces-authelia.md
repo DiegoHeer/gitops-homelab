@@ -1,6 +1,6 @@
 # 0042 — Pocket ID replaces Authelia as the OIDC provider
 
-- **Status**: Proposed
+- **Status**: Accepted
 - **Date**: 2026-12-24
 - **Deciders**: Diego
 
@@ -48,4 +48,7 @@ its routing and the `ENCRYPTION_KEY` (SOPS) stay in git.
 ## Evidence
 
 - `services/security/docker-compose.yaml` — `pocket_id` service
-- (to be filled with the implementing PR/commit refs on merge)
+- PR #344 — Pocket ID next to Authelia, `ENCRYPTION_KEY`, admin MCP in `.mcp.json`
+- PR #345 — Linkding and RustFS console moved to Pocket ID
+- PR #348 — Grist, Outline and DeckView moved to Pocket ID; logout workarounds removed
+- Authelia service, config and secrets removed in the PR that accepted this ADR
