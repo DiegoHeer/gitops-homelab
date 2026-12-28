@@ -1,7 +1,7 @@
 services:
   frigate:
     # OUT OF SERVICE 2026-09-16: scaled to zero on request. Per service rather
-    # than per stack, because authelia has to keep running. See ADR 0033.
+    # than per stack, because pocket_id has to keep running. See ADR 0033.
     scale: 0
     container_name: frigate
     image: ghcr.io/blakeblackshear/frigate:0.18.4
@@ -35,37 +35,8 @@ services:
       - "traefik.http.routers.frigate.tls=true"
       - "traefik.http.services.frigate.loadbalancer.server.port=5000"
 
-  authelia:
-    container_name: authelia
-    image: authelia/authelia:4.39.28
-    restart: unless-stopped
-    user: "1000:1000"
-    command:
-      - "--config"
-      - "/config/configuration.yml"
-      - "--config"
-      - "/config/oidc-jwks.yml"
-    env_file: secrets.enc.env
-    volumes:
-      - ./authelia/configuration.yml:/config/configuration.yml:ro
-      - ./authelia/users_database.yml:/config/users_database.yml:ro
-      - /home/diego/services_data/security/authelia/secrets/oidc-jwks.yml:/config/oidc-jwks.yml:ro
-      - /home/diego/services_data/security/authelia/data:/data
-    healthcheck:
-      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:9091/api/health"]
-      interval: 30s
-      timeout: 5s
-      retries: 3
-      start_period: 15s
-    labels:
-      - "traefik.enable=true"
-      - "traefik.http.routers.authelia-external.rule=Host(`auth.dynabase.nl`)"
-      - "traefik.http.routers.authelia-external.entrypoints=https"
-      - "traefik.http.routers.authelia-external.tls=true"
-      - "traefik.http.services.authelia.loadbalancer.server.port=9091"
-
   pocket_id:
-    # OIDC provider replacing authelia; both run until every app has moved. See ADR 0042.
+    # OIDC provider for every exposed app. See ADR 0042.
     container_name: pocket_id
     image: ghcr.io/pocket-id/pocket-id:v3.4.0
     restart: unless-stopped
