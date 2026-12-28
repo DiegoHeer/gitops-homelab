@@ -109,14 +109,9 @@ services:
       - FILE_STORAGE=local
       - FILE_STORAGE_LOCAL_ROOT_DIR=/var/lib/outline/data
       - OIDC_CLIENT_ID=outline
-      # Manual endpoints, not OIDC_ISSUER_URL: with discovery Outline ignores OIDC_LOGOUT_URI
-      # (Authelia advertises no end_session_endpoint), so logout would sign straight back in.
-      - OIDC_AUTH_URI=https://auth.dynabase.nl/api/oidc/authorization
-      - OIDC_TOKEN_URI=https://auth.dynabase.nl/api/oidc/token
-      - OIDC_USERINFO_URI=https://auth.dynabase.nl/api/oidc/userinfo
-      - OIDC_LOGOUT_URI=https://auth.dynabase.nl/logout
+      - OIDC_ISSUER_URL=https://pocketid.dynabase.nl
       - OIDC_USERNAME_CLAIM=preferred_username
-      - OIDC_DISPLAY_NAME=Authelia
+      - OIDC_DISPLAY_NAME=Pocket ID
       - OIDC_SCOPES=openid offline_access profile email
     volumes:
       - /home/diego/services_data/collaboration/outline/data:/var/lib/outline/data
