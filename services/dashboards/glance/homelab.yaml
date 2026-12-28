@@ -14,7 +14,7 @@
             - mattermost/mattermost
             - blakeblackshear/frigate
             - traefik/traefik
-            - authelia/authelia
+            - pocket-id/pocket-id
             - gristlabs/grist-core
             - glanceapp/glance
             - kimdre/doco-cd
