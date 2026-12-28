@@ -74,12 +74,10 @@ services:
     environment:
       - PORT=9999
       - GRIST_FORCE_LOGIN=true
-      - GRIST_OIDC_IDP_ISSUER=https://auth.dynabase.nl
+      - GRIST_OIDC_IDP_ISSUER=https://pocketid.dynabase.nl
       - GRIST_OIDC_IDP_CLIENT_ID=grist
       - GRIST_OIDC_SP_HOST=https://grist.dynabase.nl
       - GRIST_OIDC_IDP_SCOPES=openid email profile
-      # Authelia's discovery omits end_session_endpoint; Grist won't start without this.
-      - GRIST_OIDC_IDP_SKIP_END_SESSION_ENDPOINT=true
     volumes:
       - /home/diego/services_data/collaboration/grist/persist:/persist
     healthcheck:
@@ -111,14 +109,9 @@ services:
       - FILE_STORAGE=local
       - FILE_STORAGE_LOCAL_ROOT_DIR=/var/lib/outline/data
       - OIDC_CLIENT_ID=outline
-      # Manual endpoints, not OIDC_ISSUER_URL: with discovery Outline ignores OIDC_LOGOUT_URI
-      # (Authelia advertises no end_session_endpoint), so logout would sign straight back in.
-      - OIDC_AUTH_URI=https://auth.dynabase.nl/api/oidc/authorization
-      - OIDC_TOKEN_URI=https://auth.dynabase.nl/api/oidc/token
-      - OIDC_USERINFO_URI=https://auth.dynabase.nl/api/oidc/userinfo
-      - OIDC_LOGOUT_URI=https://auth.dynabase.nl/logout
+      - OIDC_ISSUER_URL=https://pocketid.dynabase.nl
       - OIDC_USERNAME_CLAIM=preferred_username
-      - OIDC_DISPLAY_NAME=Authelia
+      - OIDC_DISPLAY_NAME=Pocket ID
       - OIDC_SCOPES=openid offline_access profile email
     volumes:
       - /home/diego/services_data/collaboration/outline/data:/var/lib/outline/data
@@ -181,11 +174,11 @@ services:
     environment:
       - TZ=Europe/Amsterdam
       - APP_URL=https://deckview.dynabase.nl
-      - OIDC_ISSUER=https://auth.dynabase.nl
+      - OIDC_ISSUER=https://pocketid.dynabase.nl
       - OIDC_CLIENT_ID=deckview
-      # Authelia has no end_session_endpoint; without this, sign-out signs straight back in.
-      - OIDC_LOGOUT_URL=https://auth.dynabase.nl/logout
-      - OIDC_PROVIDER_NAME=Authelia
+      # DeckView hard-codes disableProviderLogout, so sign-out must hit Pocket ID's end-session itself.
+      - OIDC_LOGOUT_URL=https://pocketid.dynabase.nl/api/oidc/end-session?client_id=deckview&post_logout_redirect_uri=https%3A%2F%2Fdeckview.dynabase.nl%2Fsign-in
+      - OIDC_PROVIDER_NAME=Pocket ID
       - SMTP_HOST=smtp.gmail.com
       - SMTP_PORT=587
       - SMTP_USER=diegojonathanheer@gmail.com
