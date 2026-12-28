@@ -1,6 +1,6 @@
 # 0018 — Authelia OIDC for authenticating exposed services
 
-- **Status**: Accepted
+- **Status**: Superseded by 0042
 - **Date**: 2026-07-15
 - **Deciders**: Diego
 
