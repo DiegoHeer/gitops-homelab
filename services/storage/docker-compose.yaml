@@ -98,8 +98,8 @@ services:
       - RUSTFS_IDENTITY_OPENID_REDIRECT_URI=https://rustfs-console.dynabase.nl/rustfs/admin/v3/oidc/callback/default
       - RUSTFS_IDENTITY_OPENID_REDIRECT_URI_DYNAMIC=off
       - RUSTFS_IDENTITY_OPENID_DISPLAY_NAME=Pocket ID
-      # Every authenticated user gets consoleAdmin, so the admins-only gate must
-      # live at Pocket ID (rustfs client allows only the admins group).
+      # Every authenticated user gets consoleAdmin, so the owner-only gate must
+      # live at Pocket ID (rustfs client allows only the homelab group).
       - RUSTFS_IDENTITY_OPENID_ROLE_POLICY=consoleAdmin
     volumes:
       # create_host_path: false so RustFS fails loudly on a missing data
