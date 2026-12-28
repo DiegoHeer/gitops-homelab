@@ -74,12 +74,10 @@ services:
     environment:
       - PORT=9999
       - GRIST_FORCE_LOGIN=true
-      - GRIST_OIDC_IDP_ISSUER=https://auth.dynabase.nl
+      - GRIST_OIDC_IDP_ISSUER=https://pocketid.dynabase.nl
       - GRIST_OIDC_IDP_CLIENT_ID=grist
       - GRIST_OIDC_SP_HOST=https://grist.dynabase.nl
       - GRIST_OIDC_IDP_SCOPES=openid email profile
-      # Authelia's discovery omits end_session_endpoint; Grist won't start without this.
-      - GRIST_OIDC_IDP_SKIP_END_SESSION_ENDPOINT=true
     volumes:
       - /home/diego/services_data/collaboration/grist/persist:/persist
     healthcheck:
