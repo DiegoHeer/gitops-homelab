@@ -25,7 +25,8 @@ jobs:
         run: uv run yamllint .
 
       - name: Run ansible-lint
-        run: uv run ansible-lint
+        # Without --offline it re-downloads the cached roles, so a Galaxy outage fails the job.
+        run: uv run ansible-lint --offline
 
   shell:
     name: Shell
