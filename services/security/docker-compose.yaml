@@ -48,6 +48,7 @@ services:
       # LAN clients arrive via Traefik's X-Forwarded-For (home_server_network subnet).
       - TRUSTED_PLATFORM=CF-Connecting-IP
       - TRUST_PROXY=172.18.0.0/16
+      - ANALYTICS_DISABLED=true
     volumes:
       - /home/diego/services_data/security/pocket_id/data:/app/data
     healthcheck:
