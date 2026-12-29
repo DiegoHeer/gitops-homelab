@@ -1,4 +1,7 @@
 ---
+# Prerun re-downloads the cached roles, so a Galaxy outage fails the test.
+prerun: false
+
 dependency:
   name: galaxy
 
