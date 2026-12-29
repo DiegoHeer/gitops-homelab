@@ -108,6 +108,7 @@ services:
       - FORCE_HTTPS=false
       - FILE_STORAGE=local
       - FILE_STORAGE_LOCAL_ROOT_DIR=/var/lib/outline/data
+      - FILE_STORAGE_UPLOAD_MAX_SIZE=26214400
       - OIDC_CLIENT_ID=outline
       - OIDC_ISSUER_URL=https://pocketid.dynabase.nl
       - OIDC_USERNAME_CLAIM=preferred_username
