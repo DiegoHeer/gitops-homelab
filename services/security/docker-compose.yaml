@@ -44,6 +44,10 @@ services:
     env_file: secrets.enc.env
     environment:
       - APP_URL=https://pocketid.dynabase.nl
+      # Real client IPs in the audit log: the tunnel only passes them in CF-Connecting-IP,
+      # LAN clients arrive via Traefik's X-Forwarded-For (home_server_network subnet).
+      - TRUSTED_PLATFORM=CF-Connecting-IP
+      - TRUST_PROXY=172.18.0.0/16
     volumes:
       - /home/diego/services_data/security/pocket_id/data:/app/data
     healthcheck:
