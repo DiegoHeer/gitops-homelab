@@ -168,7 +168,7 @@ services:
 
   deckview:
     container_name: deckview
-    image: ghcr.io/diegoheer/deckview:1.1.1
+    image: ghcr.io/diegoheer/deckview:1.1.2
     restart: unless-stopped
     env_file: deckview.enc.env
     environment:
@@ -176,8 +176,6 @@ services:
       - APP_URL=https://deckview.dynabase.nl
       - OIDC_ISSUER=https://pocketid.dynabase.nl
       - OIDC_CLIENT_ID=deckview
-      # DeckView hard-codes disableProviderLogout, so sign-out must hit Pocket ID's end-session itself.
-      - OIDC_LOGOUT_URL=https://pocketid.dynabase.nl/api/oidc/end-session?client_id=deckview&post_logout_redirect_uri=https%3A%2F%2Fdeckview.dynabase.nl%2Fsign-in
       - OIDC_PROVIDER_NAME=Pocket ID
       - SMTP_HOST=smtp.gmail.com
       - SMTP_PORT=587
