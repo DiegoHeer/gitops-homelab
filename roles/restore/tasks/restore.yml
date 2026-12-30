@@ -6,7 +6,7 @@
 
 - name: Restore data in services folder using Restic
   ansible.builtin.command:
-    cmd: restic restore latest --target {{ restore_services_target }}
+    cmd: restic restore latest --no-lock --target {{ restore_services_target }}
   become: false
   become_user: "{{ username }}"
   environment:
@@ -27,7 +27,7 @@
 
 - name: Restore nextcloud data using Restic
   ansible.builtin.command:
-    cmd: restic restore latest --target {{ restore_nextcloud_target }}
+    cmd: restic restore latest --no-lock --target {{ restore_nextcloud_target }}
   become: false
   become_user: "{{ username }}"
   environment:
