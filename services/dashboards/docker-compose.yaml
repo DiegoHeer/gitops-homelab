@@ -51,6 +51,9 @@ services:
       - PHP_OPCACHE_ENABLE=1
       - DB_DATABASE=database/storage/database.sqlite
       - REGISTRATION_ENABLED=0
+      - OIDC_ENABLED=true
+      - OIDC_ENDPOINT=https://pocketid.dynabase.nl
+      - OIDC_CLIENT_ID=larapaper
     volumes:
       - /home/diego/services_data/dashboards/larapaper/database:/var/www/html/database/storage
       - /home/diego/services_data/dashboards/larapaper/generated:/var/www/html/storage/app/public/images/generated
