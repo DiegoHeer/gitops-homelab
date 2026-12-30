@@ -79,6 +79,11 @@ services:
       - POSTGRES_DB=djangodb
       - ALLOWED_HOSTS=tandoor.local.dynabase.nl,tandoor.dynabase.nl,localhost,127.0.0.1
       - CSRF_TRUSTED_ORIGINS=https://tandoor.local.dynabase.nl,https://tandoor.dynabase.nl
+      # Provider config with the client secret: SOCIALACCOUNT_PROVIDERS in secrets.enc.env.
+      - SOCIAL_PROVIDERS=allauth.socialaccount.providers.openid_connect
+      # Link the existing local account by verified email instead of creating a second one.
+      - SOCIALACCOUNT_EMAIL_AUTHENTICATION=1
+      - SOCIALACCOUNT_EMAIL_AUTHENTICATION_AUTO_CONNECT=1
     volumes:
       - /home/diego/services_data/tools/tandoor/staticfiles:/opt/recipes/staticfiles
       - /home/diego/services_data/tools/tandoor/mediafiles:/opt/recipes/mediafiles
