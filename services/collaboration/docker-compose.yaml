@@ -198,37 +198,6 @@ services:
       - "traefik.http.routers.deckview-external.tls=true"
       - "traefik.http.services.deckview.loadbalancer.server.port=3000"
 
-  anchor:
-    container_name: anchor
-    image: ghcr.io/zhfahim/anchor:0.18.1
-    restart: unless-stopped
-    environment:
-      - TZ=Europe/Amsterdam
-      - APP_URL=https://anchor.dynabase.nl
-      - OIDC_ENABLED=true
-      - OIDC_PROVIDER_NAME=Pocket ID
-      - OIDC_ISSUER_URL=https://pocketid.dynabase.nl
-      - OIDC_CLIENT_ID=anchor
-      - DISABLE_INTERNAL_AUTH=true
-    volumes:
-      - /home/diego/services_data/collaboration/anchor:/data
-    deploy:
-      resources:
-        limits:
-          memory: 1G
-    healthcheck:
-      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/api/health"]
-      interval: 30s
-      timeout: 10s
-      retries: 3
-      start_period: 60s
-    labels:
-      - "traefik.enable=true"
-      - "traefik.http.routers.anchor-external.rule=Host(`anchor.dynabase.nl`)"
-      - "traefik.http.routers.anchor-external.entrypoints=https"
-      - "traefik.http.routers.anchor-external.tls=true"
-      - "traefik.http.services.anchor.loadbalancer.server.port=3000"
-
 networks:
   default:
     external: true
