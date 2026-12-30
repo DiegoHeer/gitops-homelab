@@ -4,6 +4,13 @@ services:
     restart: unless-stopped
     image: ghcr.io/homarr-labs/homarr:v2.17.1
     env_file: secrets.enc.env
+    environment:
+      - AUTH_PROVIDERS=credentials,oidc
+      - AUTH_OIDC_ISSUER=https://pocketid.dynabase.nl
+      - AUTH_OIDC_CLIENT_ID=homarr
+      - AUTH_OIDC_CLIENT_NAME=Pocket ID
+      # Links the existing local account by verified email instead of creating a second one.
+      - AUTH_OIDC_ENABLE_DANGEROUS_CREDENTIALS_LINKING=true
     volumes:
       - /home/diego/services_data/dashboards/homarr/appdata:/appdata
       - /var/run/docker.sock:/var/run/docker.sock
@@ -51,6 +58,9 @@ services:
       - PHP_OPCACHE_ENABLE=1
       - DB_DATABASE=database/storage/database.sqlite
       - REGISTRATION_ENABLED=0
+      - OIDC_ENABLED=true
+      - OIDC_ENDPOINT=https://pocketid.dynabase.nl
+      - OIDC_CLIENT_ID=larapaper
     volumes:
       - /home/diego/services_data/dashboards/larapaper/database:/var/www/html/database/storage
       - /home/diego/services_data/dashboards/larapaper/generated:/var/www/html/storage/app/public/images/generated

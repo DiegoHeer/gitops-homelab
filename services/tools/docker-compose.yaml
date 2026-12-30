@@ -183,6 +183,12 @@ services:
       - DB_DATABASE=pricebuddy
       - DB_USERNAME=pricebuddy
       - SCRAPER_BASE_URL=http://pricebuddy_scraper:3000
+      - OIDC_ENABLED=true
+      - OIDC_ISSUER_URL=https://pocketid.dynabase.nl
+      - OIDC_CLIENT_ID=pricebuddy
+      - OIDC_LABEL=Pocket ID
+      # Links the existing local account by verified email; without it the login is refused.
+      - OIDC_LINK_BY_EMAIL=true
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.pricebuddy.rule=Host(`pricebuddy.local.dynabase.nl`)"
