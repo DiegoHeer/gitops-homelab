@@ -51,6 +51,13 @@ services:
     container_name: dozzle
     image: amir20/dozzle:v11.3.2
     restart: unless-stopped
+    env_file: secrets.enc.env
+    environment:
+      # Roles come from the dozzle_roles claim on the homelab group in Pocket ID. Without it, the login is refused.
+      - DOZZLE_AUTH_PROVIDER=oidc
+      - DOZZLE_AUTH_OIDC_ISSUER=https://pocketid.dynabase.nl
+      - DOZZLE_AUTH_OIDC_CLIENT_ID=dozzle
+      - DOZZLE_AUTH_OIDC_NAME=Pocket ID
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
       - /home/diego/services_data/monitoring/dozzle:/data
