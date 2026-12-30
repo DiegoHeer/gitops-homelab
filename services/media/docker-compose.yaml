@@ -184,10 +184,17 @@ services:
     depends_on:
       gluetun:
         condition: service_healthy
+    env_file: secrets.enc.env
     environment:
       - PUID=1000
       - PGID=1000
       - TZ=Europe/Amsterdam
+      # The Oidc method replaces the password form. To get it back, remove RADARR__AUTH__METHOD.
+      - RADARR__AUTH__METHOD=Oidc
+      - RADARR__AUTH__OIDCAUTHORITY=https://pocketid.dynabase.nl
+      - RADARR__AUTH__OIDCCLIENTID=radarr
+      # Trust Traefik's X-Forwarded-Proto, or the callback URL becomes http://.
+      - RADARR__SERVER__TRUSTEDNETWORKS=172.18.0.0/16
     volumes:
       - /home/diego/services_data/media/radarr/config:/config
       - /media/hd2/data:/data
