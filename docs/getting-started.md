@@ -60,7 +60,7 @@ Edit [`services/networking/traefik/config.yml`](../services/networking/traefik/c
 - `192.168.1.11` → your Pi-hole (or delete the block if you're not running one)
 - `192.168.1.100` → your Proxmox host (or delete)
 
-If your disks aren't at `/media/hd1..hd2`, edit those bind mount sources in `services/media/`, `services/storage/`, `services/games/`, `services/photos/`, and `services/backups/docker-compose.yaml`.
+If your disks aren't at `/media/hd1..hd2`, edit those bind mount sources in `services/media/`, `services/storage/`, `services/photos/`, and `services/backups/docker-compose.yaml`.
 
 ## Step 6 — Populate Ansible vault files
 

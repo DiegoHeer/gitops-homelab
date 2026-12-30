@@ -25,11 +25,6 @@
       "groupName": "dashboards stack"
     },
     {
-      "description": "Group updates per compose stack: games",
-      "matchFileNames": ["services/games/**"],
-      "groupName": "games stack"
-    },
-    {
       "description": "Group updates per compose stack: home_assistant",
       "matchFileNames": ["services/home_assistant/**"],
       "groupName": "home_assistant stack"

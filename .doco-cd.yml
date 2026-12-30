@@ -32,10 +32,6 @@ name: networking
 working_dir: services/networking
 webhook_filter: "^refs/heads/main$"
 ---
-name: games
-working_dir: services/games
-webhook_filter: "^refs/heads/main$"
----
 name: photos
 working_dir: services/photos
 webhook_filter: "^refs/heads/main$"

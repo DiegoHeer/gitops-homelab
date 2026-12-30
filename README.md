@@ -43,7 +43,6 @@ molecule/           # Ansible role testing (one scenario per role)
 | **Collaboration** | Mattermost + PostgreSQL, Grist, Outline + PostgreSQL + Redis, DeckView |
 | **Dashboards** | Homarr, Glance, LaraPaper (TRMNL BYOS) |
 | **Security** | Frigate (NVR) |
-| **Games** | RomM + MariaDB |
 | **Backups** | Zerobyte |
 
 
