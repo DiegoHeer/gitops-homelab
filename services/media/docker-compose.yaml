@@ -288,6 +288,8 @@ services:
       - GROUP_ID=1000
       - TZ=Europe/Amsterdam
       - DATABASE_URL=jdbc:mariadb://grimmory_mariadb:3306/grimmory
+      # Pocket ID resolves to a LAN address, which Grimmory blocks for OIDC by default.
+      - OIDC_ALLOW_UNSAFE_HOSTS=true
     depends_on:
       grimmory_mariadb:
         condition: service_healthy
