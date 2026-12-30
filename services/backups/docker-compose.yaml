@@ -8,6 +8,9 @@ services:
     devices:
       - /dev/fuse:/dev/fuse
     env_file: secrets.enc.env
+    environment:
+      # Zerobyte only contacts OIDC providers on this list.
+      - TRUSTED_ORIGINS=https://pocketid.dynabase.nl
     volumes:
       - /etc/localtime:/etc/localtime:ro
       - /var/lib/zerobyte:/var/lib/zerobyte
