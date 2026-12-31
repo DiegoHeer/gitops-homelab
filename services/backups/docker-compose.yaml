@@ -11,6 +11,8 @@ services:
     environment:
       # Zerobyte only contacts OIDC providers on this list.
       - TRUSTED_ORIGINS=https://pocketid.dynabase.nl
+      # Trust Traefik's X-Forwarded-Proto, or the OIDC callback URL becomes http://.
+      - TRUST_PROXY=true
     volumes:
       - /etc/localtime:/etc/localtime:ro
       - /var/lib/zerobyte:/var/lib/zerobyte
