@@ -36,7 +36,7 @@ services:
       - /home/diego/services_data/monitoring/beszel/agent_data:/var/lib/beszel-agent
     environment:
       LISTEN: 45876
-      HUB_URL: https://beszel.dynabase.nl
+      HUB_URL: https://beszel.local.dynabase.nl
     healthcheck:
       test: ["CMD", "/agent", "health"]
       interval: 120s
