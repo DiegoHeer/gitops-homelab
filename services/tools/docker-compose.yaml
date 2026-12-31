@@ -276,7 +276,7 @@ services:
 
   woonalert:
     container_name: woonalert
-    image: ghcr.io/diegoheer/woonalert:0.1.0
+    image: ghcr.io/diegoheer/woonalert:0.1.1
     restart: unless-stopped
     env_file: woonalert.enc.env
     environment:
