@@ -274,6 +274,35 @@ services:
       start_period: 30s
 
 
+  woonalert:
+    container_name: woonalert
+    image: ghcr.io/diegoheer/woonalert:1.0.0
+    restart: unless-stopped
+    env_file: woonalert.enc.env
+    environment:
+      - APP_URL=https://woonalert.dynabase.nl
+      - OIDC_SERVER_URL=https://pocketid.dynabase.nl
+      - OIDC_CLIENT_ID=1d448cf1-cccf-4ab4-b7f3-779e3295b822
+    volumes:
+      - /home/diego/services_data/tools/woonalert/data:/data
+    healthcheck:
+      # Also fails when the bot process stops. The image has no curl or wget.
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/healthz', timeout=4)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.woonalert-external.rule=Host(`woonalert.dynabase.nl`)"
+      - "traefik.http.routers.woonalert-external.entrypoints=https"
+      - "traefik.http.routers.woonalert-external.tls=true"
+      - "traefik.http.services.woonalert.loadbalancer.server.port=8000"
+
 networks:
   default:
     external: true
