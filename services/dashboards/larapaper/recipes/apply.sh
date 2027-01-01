@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Runs the weather-calendar LaraPaper recipe inside the larapaper container on
+# Runs the LaraPaper recipes (weather + calendar, trip) inside the larapaper container on
 # the home server. Recipes live in LaraPaper's database, not in a compose file,
 # so DocoCD does not deploy them; this script does.
 #
-#   apply.sh test              run the recipe's PHP tests
+#   apply.sh test              run the recipes' PHP tests
 #   apply.sh render [outdir]   render the fixture scenarios to PNGs (live screen untouched)
-#   apply.sh setup [outdir]    install/update the recipe on the TRMNL and fetch the live screen
+#   apply.sh setup [outdir]    install/update the recipes on the TRMNL and fetch the live screen
 #
 # Talks to the server's Docker over DOCKER_HOST=ssh://$SERVER_SSH_ALIAS unless
 # already running on the server itself, like scripts/doco.sh.
@@ -58,11 +58,13 @@ case "${1:-}" in
             | grep -E '^[a-z_]+=[0-9a-f-]+$' | fetch_images "${2:-${TMPDIR:-/tmp}/trmnl-render}"
         ;;
     setup)
-        ICS_URL="$(sops -d "$SCRIPT_DIR/secrets.enc.env" | sed -n 's/^TRMNL_ICS_URL=//p')"
-        export ICS_URL
+        secrets="$(sops -d "$SCRIPT_DIR/secrets.enc.env")"
+        ICS_URL="$(sed -n 's/^TRMNL_ICS_URL=//p' <<<"$secrets")"
+        TRIP_START="$(sed -n 's/^TRMNL_TRIP_START=//p' <<<"$secrets")"
+        export ICS_URL TRIP_START
         push_recipe
-        # -e ICS_URL passes the value from this shell's environment, never on a command line.
-        docker exec -e ICS_URL "$CONTAINER" php "$REMOTE_DIR/setup.php" \
+        # -e NAME passes the value from this shell's environment, never on a command line.
+        docker exec -e ICS_URL -e TRIP_START "$CONTAINER" php "$REMOTE_DIR/setup.php" \
             | tee /dev/stderr | grep '^live=' | fetch_images "${2:-${TMPDIR:-/tmp}/trmnl-render}" keep
         ;;
     *)

@@ -1,7 +1,7 @@
 <?php
 
 // "Next Up" calendar column: the first upcoming event, then the rest grouped by day.
-return static function (array $ical, DateTimeImmutable $now, int $limit = 8): array {
+return static function (array $ical, DateTimeImmutable $now, int $limit = 8, ?array $hint = null): array {
     $tz = new DateTimeZone('Europe/Amsterdam');
 
     if (! isset($ical['ical']) || ! is_array($ical['ical'])) {
@@ -35,6 +35,7 @@ return static function (array $ical, DateTimeImmutable $now, int $limit = 8): ar
             'start' => $start,
             'title' => (string) ($event['SUMMARY'] ?? 'Untitled'),
             'place' => $place === '' ? null : $place,
+            'hint' => $hint !== null && $hint['title'] === ($event['SUMMARY'] ?? 'Untitled') && $hint['start'] == $start ? $hint['text'] : null,
             'time' => match (true) {
                 $allDay => 'All day',
                 $end->format('Y-m-d') === $start->format('Y-m-d') => $start->format('H:i').' – '.$end->format('H:i'),
@@ -63,7 +64,7 @@ return static function (array $ical, DateTimeImmutable $now, int $limit = 8): ar
         if ($groups === [] || end($groups)['label'] !== $label) {
             $groups[] = ['label' => $label, 'events' => []];
         }
-        $groups[array_key_last($groups)]['events'][] = ['title' => $event['title'], 'place' => $event['place'], 'time' => $event['time']];
+        $groups[array_key_last($groups)]['events'][] = ['title' => $event['title'], 'place' => $event['place'], 'time' => $event['time'], 'hint' => $event['hint']];
     }
 
     return ['ok' => true, 'groups' => $groups];

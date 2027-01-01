@@ -5,6 +5,10 @@
 {{-- logic:calendar --}}
 {{-- logic:icons --}}
 {{-- logic:fit --}}
+{{-- logic:trip --}}
+{{-- logic:options --}}
+{{-- logic:fetch --}}
+{{-- logic:route --}}
 @php
     $now = \Carbon\CarbonImmutable::now('Europe/Amsterdam');
     // Malformed upstream data must cost one block, not the whole screen.
@@ -19,7 +23,19 @@
     $rain = $safely($rainLogic, [$data['IDX_0'] ?? [], $data['IDX_1'] ?? []]);
     $weather = $safely($weatherLogic, [$data['IDX_2'] ?? []]);
     $warnings = $safely($warningsLogic, [$data['IDX_3'] ?? []]);
-    $calendar = $safely($calendarLogic, [$data['IDX_4'] ?? []]);
+    // Fixtures bring their own TRIP_ROUTE; without a start point there is no trip.
+    $route = $data['TRIP_ROUTE'] ?? null;
+    if ($route !== null) {
+        $route['trip']['start'] = \Carbon\CarbonImmutable::parse($route['trip']['start'], 'Europe/Amsterdam');
+    } elseif (isset($config['trip_start'])) {
+        $route = rescue(fn () => $routeLogic($tripLogic($data['IDX_4'] ?? [], $now), $config['trip_start'], $now, $optionsLogic, $fetchLogic), null, false);
+    }
+    $hint = $route === null ? null : [
+        'title' => $route['trip']['title'],
+        'start' => $route['trip']['start'],
+        'text' => $route['rows'] === [] ? 'No route found' : 'Press button: route',
+    ];
+    $calendar = $safely(fn (array $ical, DateTimeImmutable $now): array => $calendarLogic($ical, $now, hint: $hint), [$data['IDX_4'] ?? []]);
     $today = $now->format('D j F');
     $tempLine = $weather['ok'] ? $weather['tempLine'] : null;
     $danger = $weather['danger'];
@@ -192,6 +208,9 @@
                             <span style="font-size: 12px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ $event['place'] }}</span>
                         @endif
                         <span style="font-size: 12px; font-weight: 600; align-self: flex-start; border-bottom: 1px dotted #000000;">{{ $event['time'] }}</span>
+                        @if ($event['hint'])
+                            <span style="margin-top: 5px; align-self: flex-start; background: #000000; color: #ffffff; border-radius: 4px; padding: 3px 7px; font-size: 12px; font-weight: 700; white-space: nowrap;">{{ $event['hint'] }}</span>
+                        @endif
                     </div>
                 </div>
             @endforeach

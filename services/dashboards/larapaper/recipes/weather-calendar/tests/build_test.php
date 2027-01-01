@@ -16,6 +16,9 @@ check(
     substr($markup, 0, 300)
 );
 
+$tripMarkup = buildMarkup(__DIR__.'/..', 'trip.blade.php');
+check('build_trip_screen', ! str_contains($tripMarkup, '{{-- logic:') && str_contains($tripMarkup, '$skipLogic = (function () {'));
+
 $broken = sys_get_temp_dir().'/trmnl-build-test-'.getmypid();
 mkdir("{$broken}/logic", 0777, true);
 file_put_contents("{$broken}/layout.blade.php", "{{-- logic:nope --}}\n");

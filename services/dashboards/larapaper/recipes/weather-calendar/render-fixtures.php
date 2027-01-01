@@ -10,17 +10,23 @@ use Carbon\Carbon;
 use Carbon\CarbonImmutable;
 
 $device = require __DIR__.'/bootstrap.php';
-$markup = buildMarkup(__DIR__);
-Carbon::setTestNow(CarbonImmutable::parse('2026-10-29 08:30', 'Europe/Amsterdam'));
+$scenarios = [
+    ['layout.blade.php', '2026-10-29 08:30', require __DIR__.'/fixtures/scenarios.php'],
+    ['trip.blade.php', '2027-01-04 19:00', require __DIR__.'/fixtures/trips.php'],
+];
 
-foreach (require __DIR__.'/fixtures/scenarios.php' as $name => $payload) {
-    $plugin = (new Plugin)->forceFill([
-        'name' => "Fixture: {$name}",
-        'plugin_type' => 'recipe',
-        'markup_language' => 'blade',
-        'render_markup' => $markup,
-        'data_payload' => $payload,
-    ]);
-    $imageId = ImageGenerationService::generateImageFromModel($plugin->render('full', true, $device), $device->deviceModel);
-    echo "{$name}={$imageId}\n";
+foreach ($scenarios as [$layoutFile, $now, $payloads]) {
+    Carbon::setTestNow(CarbonImmutable::parse($now, 'Europe/Amsterdam'));
+    $markup = buildMarkup(__DIR__, $layoutFile);
+    foreach ($payloads as $name => $payload) {
+        $plugin = (new Plugin)->forceFill([
+            'name' => "Fixture: {$name}",
+            'plugin_type' => 'recipe',
+            'markup_language' => 'blade',
+            'render_markup' => $markup,
+            'data_payload' => $payload,
+        ]);
+        $imageId = ImageGenerationService::generateImageFromModel($plugin->render('full', true, $device), $device->deviceModel);
+        echo "{$name}={$imageId}\n";
+    }
 }

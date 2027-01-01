@@ -82,6 +82,12 @@ $agenda = ['IDX_4' => ['ical' => [
     $event('Odido: werk', '2026-11-03 09:30', '2026-11-03 18:00', $work),
 ]]];
 
+$depotTrip = $event('Pickup of parts', '2026-10-29 15:00', '2026-10-29 16:00', 'Museum, Domplein 9, 3512 JC Utrecht');
+$withTrip = static fn (array $rows): array => [
+    'IDX_4' => ['ical' => [$depotTrip, ...$agenda['IDX_4']['ical']]],
+    'TRIP_ROUTE' => ['trip' => ['title' => 'Pickup of parts', 'start' => '2026-10-29 15:00'], 'rows' => $rows],
+];
+
 $lightThenModerate = $rain($ramp('10:15', [8, 12, 18, 22, 25, 28, 26, 20, 15, 12, 10, 8, 6]), ['12:00' => 55, '13:00' => 20]);
 $heavy = $rain($ramp('10:00', [10, 18, 26, 34, 42, 50, 58, 66, 72, 78, 82, 86, 88, 90, 92, 94]), ['12:00' => 96, '13:00' => 70]);
 
@@ -99,5 +105,7 @@ return [
         'IDX_3' => ['feed' => ['entry' => ['areaDesc' => 'Zuid-Holland', 'severity' => 'Severe', 'onset' => 'soon', 'expires' => 'later']]],
         'IDX_4' => ['ical' => [['SUMMARY' => 'Broken', 'DTSTART' => 'nope', 'DTEND' => 'nope']]],
     ],
+    'trip_hint' => $rain() + $meteo() + $noWarnings + $withTrip([['leave' => '13:08']]),
+    'trip_no_route' => $rain() + $meteo() + $noWarnings + $withTrip([]),
     'empty_calendar' => $lightThenModerate + $meteo() + $noWarnings + ['IDX_4' => ['ical' => []]],
 ];
