@@ -11,85 +11,76 @@ Diego cooks from Tandoor step by step, on a phone, with a changing number of por
 
 **Every write has a stop: show the plan, then wait for Diego's "go".** This holds for a new recipe, a one-word fix and a request that already says "add" or "fix". The request starts the plan; only his answer to the plan approves it. Reading and checking need no approval.
 
-Use `scripts/tandoor.py` for all writes. It previews, backs up to `~/.cache/tandoor/`, saves, and compares the result with the plan.
-
-## Quick reference
-
-From the repo root, `T="python3 .claude/skills/managing-tandoor-recipes/scripts/tandoor.py"`
-
-| Need | Command |
-|------|---------|
-| Recipe ids | `$T list` |
-| Read one, with calories per portion | `$T show <id>` |
-| Find problems in some or all recipes | `$T check [<id>...]` |
-| Existing food names; with text also how many recipes use each, nutrition and gram weights | `$T foods [<text>]` |
-| Nutrition and gram weights (USDA) | `$T usda "<words>"` |
-| Editable plan of a recipe | `$T draft <id> > <plan.json>` |
-| Preview, then save | `$T apply <plan.json>`, then the same with `--go` |
-| Undo a recipe change | `$T restore <backup file> <id>` |
-| Back up everything, before changing many recipes | `$T backup` |
+Write your own code for the API. Keep it in a temporary folder, not in this repo.
 
 ## Workflow
 
-1. **Get the recipe.** New: read the page or text. Existing: `show`, `check`, then `draft`.
-2. **Write the plan file** in a temporary folder, by the conventions below.
-3. **Preview** with `apply <plan.json>`. Solve each `WARNING`: add the missing nutrition or gram weight to `foods`.
-4. **Show Diego the plan and stop.** Give the steps with their ingredients (for a change: old → new), new foods, and your guesses. Put open questions here too, such as a missing cooking time. End your turn.
-5. After his "go": `apply <plan.json> --go`. Changed the plan after his "go"? Show it again.
-6. **Report** the link that it prints, and what is under `still to look at`. On `VERIFY FAILED`, show the difference and the `restore` command. For a new recipe there is no older version, so ask before you delete it.
+1. **Read.** Test that the token may write (see Token), so the job does not fail after the "go". New recipe: the page or text, and check that no recipe has that name yet. Existing recipe: `GET` it. Also load the foods, units and gram weights, to reuse what exists.
+2. **Show Diego the plan and stop.** Give each step with its ingredients (for a change: old → new), everything that is removed, new foods, changed nutrition (old → new), calories per portion (calculate them; the server does so only after saving), and your guesses. Put open questions here too. End your turn.
+3. **Back up** after his "go": save the current JSON of each recipe, food and conversion that you will change to `~/.cache/tandoor/`. Stop if a recipe's `updated_at` changed since you read it.
+4. **Write** exactly the approved plan. If the plan must change, show it again.
+5. **Verify:** `GET` the result and compare it in code with the plan: every step, ingredient, amount, unit and note, and the other fields. Ignore `updated_at`, `food_properties` and `instructions_markdown`; the server computes them. Amounts are rounded to 4 decimals.
+6. **Report** the link (`/recipe/<id>`), calories per portion, and what is still missing. If the check fails, show the difference and offer to put the backup back.
 
-## Plan file
+## API facts
 
-```json
-{
-  "name": "Turkey Chili",
-  "servings": 4, "working_time": 35, "waiting_time": 0,
-  "source_url": "https://example.com/turkey-chili",
-  "keywords": ["dinner"],
-  "foods": {
-    "ground turkey": {"fdc_id": 171505, "grams": {"cup": 220}}
-  },
-  "steps": [
-    {"instruction": "Brown the turkey with the cumin.", "ingredients": [
-      {"food": "ground turkey", "amount": 450, "unit": "g"},
-      {"food": "Cumin", "amount": 1, "unit": "tsp", "note": "ground"}
-    ]}
-  ]
-}
-```
+Base: `https://tandoor.local.dynabase.nl/api/`, header `Authorization: Bearer <token>`. Schema: `/openapi/?format=json`. Lists are paged: `?page_size=200&page=<n>`, until `next` is null.
 
-- `foods` holds only foods that need nutrition or gram weights. `fdc_id` fills in the USDA values. Without a USDA match, use `"nutrition": {"kcal": 0, "protein": 0, "fat": 0, "carbs": 0}` per 100 g. A plan may hold only `foods`. `restore` does not undo food changes: put the old values, shown in the preview, in a new plan.
-- A draft has `id` on the recipe, steps and ingredients. Keep them, also when an ingredient moves to another step. New rows have no `id`. **A row or step that you leave out is removed.**
+| Need | Call |
+|------|------|
+| Recipes | `recipe/`, full recipe at `recipe/<id>/`, number that use a food: `count` of `recipe/?foods=<food id>&page_size=1` |
+| Create or change a recipe | `POST recipe/`, `PATCH recipe/<id>/` |
+| Change one ingredient or one step text | `PATCH ingredient/<id>/`, `PATCH step/<id>/` |
+| Foods, units, keywords | `food/`, `unit/`, `keyword/` |
+| Gram weights | `unit-conversion/` |
+| Nutrition types | `property-type/` (Calories, Proteins, Fats, Carbohydrates) |
+
+- **`steps` is replaced as a whole.** A step or ingredient that you leave out is removed. Send the full list, and keep the `id` of each step and ingredient, also when an ingredient moves to another step. New rows have no `id`. Use each `id` once.
+- **Nested objects are written back.** Food id 1 sent with another name renames that food in every recipe. Send foods, units and keywords as `{"id", "name"}` with their current names, also when you put back an old backup.
+- An ingredient needs `food`, `unit`, `amount`, `note`, `order`, `is_header`, `no_amount`.
+- **Nutrition of a food:** `POST food/` or `PATCH food/<id>/` with `properties` (`property_type`, `property_amount`; keep existing `id`s), `properties_food_amount: 100` and `properties_food_unit` = g.
+- **Gram weight:** `POST unit-conversion/` with `base_amount: 1`, `base_unit`, `converted_amount: <grams>`, `converted_unit` = g, and `food`. Look for an existing one first; it can be stored backwards (g → cup).
+- **Calories:** `food_properties` on the recipe holds `total_value` per type; divide by `servings`. A food without nutrition or a gram weight for its unit is left out, and `missing_value` is true. An ingredient with an amount but no unit is skipped without any flag.
+- Few requests at the same time (about 4).
 
 ## Conventions
 
-- **Place:** an ingredient sits on the step that uses it. Used in two steps: two rows, each with its own amount. Cut first and cooked later: on the cutting step only.
-- **Units:** metric, cup, tbsp and tsp. Convert pounds, ounces, inches and Fahrenheit, in the text too. Round to handy numbers (1 lb = 450 g, 400°F = 200°C). Counted items use `pcs`; garlic uses `cloves`.
-- **Food names:** use the name that `foods` shows, and prefer the one that most recipes use. "ground", "chopped" and "red" go in `note`. Some foods exist twice; the preview lists similar names for each new food.
+- **Place:** every ingredient, also cooking water, sits on the step that uses it. Used in two steps: two rows, each with its own amount. Cut first and cooked later: on the cutting step only.
+- **Units:** metric, cup, tbsp and tsp. Convert pounds, ounces, inches and Fahrenheit, in the text too. Round to handy numbers (1 lb = 450 g, 400°F = 200°C). Counted items use `pcs`, or a size such as `small` if the food has a gram weight for it; garlic uses `cloves`.
+- **Food names:** search the existing foods first, and use the name that most recipes use. "ground" (spices), "chopped" and "red" go in `note`. Some foods exist twice.
 - **To taste:** amount 0 with the note `to taste`. An amount that you guessed gets the note `estimate`.
 - **Text:** no amounts, no advertising, no "Enjoy!" step.
-- **Times:** active time in `working_time`, pure waiting in `waiting_time`. If the source gives none, put in an estimate and name it as a guess in the plan.
+- **Times:** active time in `working_time`, pure waiting in `waiting_time`. If the source gives only a total, use it as `working_time`. If it gives none, put in an estimate and name it as a guess in the plan.
 - **Keywords:** use ones that other recipes have.
-- **Link:** the original page in `source_url`. Recipes 30, 32 and 43 have none, and Diego said to leave them.
-- **Nutrition:** each food needs values per 100 g and a gram weight for *each* unit that recipes use with it. Tandoor does not derive cup from tbsp. Take both from `usda`; use raw values for raw weights. Mark a weight that you estimated as a guess in the plan.
+- **Link:** the original page in `source_url`. Recipes 30, 32 and 43 have none, and Diego said to leave them. For any other recipe without a link, ask.
+- **Nutrition:** each food needs all four values per 100 g, and a gram weight for *each* unit that recipes use with it. Do not count on Tandoor to derive cup from tbsp. Name a weight that you estimated as a guess in the plan.
 
-## Mealime recipes
+To check recipes, test each one against these conventions and report what you find. For a check of all recipes, also look for foods with almost the same name.
 
-Spice amounts are not in the ingredient list but in the page source: each step has a `"primary_message"` and a `"secondary_message"` with the amounts for that step. `"nutrition"` holds the values per portion; compare them with `show` (most recipes fall within 15%). The site announced that it closes, so a page can be gone. If a site blocks you (403), ask Diego for the text.
+## Sources
+
+- **USDA** has nutrition and gram weights, free and without a key: https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_csv_2018-04.zip (6 MB; keep it in `~/.cache/tandoor/`). Files: `food.csv`, `food_portion.csv`, `food_nutrient.csv` with nutrient ids 1008 kcal, 1003 protein, 1004 fat, 1005 carbs. Use raw values for raw weights, and store the USDA id in the food's `fdc_id`.
+- **Mealime** keeps spice amounts in the page source, not in the ingredient list: each step has a `"primary_message"` and a `"secondary_message"` with the amounts for that step. `"nutrition"` holds the values per portion; most recipes fall within 15% of it. The site announced that it closes, so a page can be gone.
+- If a site blocks you (403), ask Diego for the text.
 
 ## Token
 
-The script reads `~/.config/tandoor/token`. When it says that the token is missing or refused, give Diego these steps, with the full path of the script, and wait:
+The token is in `~/.config/tandoor/token`. Let your code read the file. Never print the token, put it in a command, or ask for it in chat.
+
+If the file is missing, or the API answers 401 or 403, the token is missing, wrong, expired or read-only. Give Diego these steps and wait:
 
 1. Open https://tandoor.local.dynabase.nl > Settings > API. Make a token with the scope `read write`.
-2. In your own terminal, run `python3 <full path>/scripts/tandoor.py login`.
-3. Paste the token and press Enter. It stays hidden. The command tests it and saves it.
+2. Run this in your own terminal, paste the token (it stays hidden) and press Enter:
 
-Never ask for the token in chat, print it, or put it in a command.
+```bash
+bash -c 'mkdir -p ~/.config/tandoor && cd ~/.config/tandoor && read -rsp "Token: " t && touch token && chmod 600 token && echo "$t" > token && echo saved'
+```
+
+To test a token: `GET recipe/?page_size=1` must give 200, and `PATCH recipe/0/` with `{}` must give 404. That recipe never exists, so nothing changes; 403 means that the token is read-only.
 
 ## Common mistakes
 
-- Running `--go` because "he asked me to add it". That is the request, not the approval.
-- Writing with your own API call. A nested food with the wrong name renames that food in every recipe, and a step that you leave out is deleted.
+- Writing because "he asked me to add it". That is the request, not the approval.
+- Trusting the answer of the write call. Read the recipe again and compare.
 - Guessing nutrition or gram weights from memory without saying so.
 - Testing on a real recipe. Make a `ZZ TEST` recipe and delete it afterwards, with its foods.
