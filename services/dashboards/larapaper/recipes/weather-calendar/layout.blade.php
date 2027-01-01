@@ -94,12 +94,11 @@
                 @php $nowRow = $weather['now']; @endphp
                 {!! $iconsLogic($nowRow['code'], $nowRow['isDay'], $warnings['active'] ? 66 : 80) !!}
                 <span style="font-size: {{ $warnings['active'] ? 72 : 84 }}px; font-weight: 700; line-height: 1; letter-spacing: -3px;">{{ $nowRow['temp'] }}°</span>
-                <div style="display: flex; flex-direction: column; gap: 2px;">
-                    <span style="font-size: 20px; font-weight: 800; line-height: 1.15; white-space: nowrap;">{{ $today }}</span>
-                    <span style="font-size: 16px; font-weight: 700; line-height: 1.2;">Feels like {{ $nowRow['feels'] }}°</span>
+                <div style="display: flex; flex-direction: column; gap: 2px; white-space: nowrap;">
+                    <span style="font-size: 20px; font-weight: 800; line-height: 1.15;">{{ $today }}</span>
+                    <span style="font-size: 16px; font-weight: 700; line-height: 1.2;">Feels like {{ $nowRow['feels'] }}°{{ $nowRow['gustsStrong'] ? ' · Hum '.$nowRow['humidity'].'%' : '' }}</span>
                     @if ($nowRow['gustsStrong'])
                         <span style="font-size: 14px; font-weight: 800;">Gusts {{ $nowRow['gusts'] }} km/h · {{ $nowRow['bft'] }} Bft {{ $nowRow['dir'] }}</span>
-                        <span style="font-size: 13px; font-weight: 500; color: #555555;">Hum {{ $nowRow['humidity'] }}%</span>
                     @else
                         <span style="font-size: 14px; font-weight: 500; color: #555555;">Wind {{ $nowRow['bft'] }} Bft {{ $nowRow['dir'] }} · Hum {{ $nowRow['humidity'] }}%</span>
                     @endif
