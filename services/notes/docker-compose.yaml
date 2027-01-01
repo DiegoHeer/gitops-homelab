@@ -40,13 +40,14 @@ services:
       # No delete permission, which also blocks moving notes.
       - WRITE_FOLDERS=/:create+update
     volumes:
+      # Must be owned by uid 1000. Otherwise every restart silently drops the Claude login.
       - /home/diego/services_data/notes/obsidian_mcp:/data
     depends_on:
       obsidian_couchdb:
         condition: service_healthy
     labels:
       - "traefik.enable=true"
-      # Public on purpose: Claude connects from Anthropic's servers. Protected by MCP_AUTH_TOKEN.
+      # Public on purpose: Claude connects from Anthropic's servers. Also needs Cloudflare rules, see README.
       - "traefik.http.routers.obsidian-mcp-external.rule=Host(`obsidian-mcp.dynabase.nl`)"
       - "traefik.http.routers.obsidian-mcp-external.entrypoints=https"
       - "traefik.http.routers.obsidian-mcp-external.tls=true"
