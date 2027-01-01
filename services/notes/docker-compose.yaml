@@ -6,8 +6,9 @@ services:
     env_file: secrets.enc.env
     volumes:
       - /home/diego/services_data/notes/obsidian_couchdb/data:/opt/couchdb/data
+      # In default.d, because CouchDB writes the admin hash to the last file in local.d.
       # Not read-only: the entrypoint changes its owner and fails otherwise.
-      - ./couchdb/livesync.ini:/opt/couchdb/etc/local.d/livesync.ini
+      - ./couchdb/livesync.ini:/opt/couchdb/etc/default.d/20-livesync.ini
     labels:
       - "traefik.enable=true"
       # Local only on purpose: devices away from home use Tailscale (ADR 0043).
