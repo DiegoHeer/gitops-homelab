@@ -58,6 +58,10 @@ Config|Update: updated multiple services to latest versions
 
 When a service is added, removed, renamed or re-hosted, also update its Homarr app and tiles. Use the **`syncing-homarr`** skill ([`.claude/skills/syncing-homarr/`](.claude/skills/syncing-homarr/SKILL.md)). It uses the `homarr` MCP server from `.mcp.json`. Never hand-write a `board_saveBoard` call.
 
+## Tandoor recipes
+
+To add, check or fix recipes in Tandoor, use the **`managing-tandoor-recipes`** skill ([`.claude/skills/managing-tandoor-recipes/`](.claude/skills/managing-tandoor-recipes/SKILL.md)). Show the plan and wait for approval before every write.
+
 ## Architectural Decision Records
 
 Load-bearing decisions live under [`docs/adr/`](docs/adr/). Any PR that rejects an alternative, replaces a load-bearing tool, or changes how a subsystem works (GitOps model, secrets, orchestrator, network topology, backup strategy, commit convention, etc.) **must** include a new ADR in the same PR.
