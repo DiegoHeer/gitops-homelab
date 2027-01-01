@@ -37,7 +37,8 @@ NORMAL_UNITS = {
 }
 NUMBER = r"(?:\d[\d./,]*|[¼½¾⅓⅔⅛])"
 IMPERIAL_TEXT = re.compile(
-    rf"{NUMBER}[\s-]*(?:(?:lbs?|pounds?|oz|ounces?|inch(?:es)?|fahrenheit)\b|[\"”]|°\s?F\b|F\b)", re.IGNORECASE
+    rf"{NUMBER}[\s-]*(?:(?:lbs?|pounds?|oz|ounces?|inch(?:es)?|fahrenheit)\b|[\"”]|(?:°\s?|degrees?\s+)?F\b|degrees?\s+fahrenheit\b)",
+    re.IGNORECASE,
 )
 AMOUNT_TEXT = re.compile(
     rf"{NUMBER}\s*(?:tsp|tbsp|cups?|teaspoons?|tablespoons?|g|grams?|kg|ml)\b(?:\s+of)?\s+\w+", re.IGNORECASE
@@ -168,7 +169,10 @@ def diff(old, new):
 
 
 def singular(name):
-    return {word.removesuffix("s") for word in re.findall(r"[^\W\d_]+", name.lower())}
+    return {
+        re.sub(r"(?<=\w\w)ies$", "y", re.sub(r"oes$", "o", word)).removesuffix("s")
+        for word in re.findall(r"[^\W\d_]+", name.lower())
+    }
 
 
 def wrong_step_problems(steps):
@@ -249,18 +253,27 @@ class Catalog:
     """Foods, units and gram weights that exist in Tandoor, found by name."""
 
     def __init__(self):
-        self.foods = {food["name"].lower(): food for food in fetch_all("food")}
+        self.foods = {food["name"]: food for food in fetch_all("food")}
         self.units = {unit["name"]: unit for unit in fetch_all("unit")}
         self.conversions = fetch_all("unit-conversion")
 
+    def find(self, name):
+        matches = [name] if name in self.foods else [known for known in self.foods if known.lower() == name.lower()]
+        if len(matches) > 1:
+            sys.exit(f"food '{name}' can be: {', '.join(matches)}. Use the exact name.")
+        return self.foods[matches[0]] if matches else None
+
     def food(self, name):
         """Id and name only: Tandoor writes every food field it receives back to that food."""
-        food = self.foods.get(name.lower())
+        food = self.find(name)
         return {"id": food["id"], "name": food["name"]} if food else {"name": name}
 
     def nutrition(self, name):
-        rows = self.foods.get(name.lower(), {}).get("properties") or []
-        stored = {row["property_type"]["name"]: row["property_amount"] for row in rows}
+        food = self.find(name) or {}
+        basis = (food.get("properties_food_amount"), (food.get("properties_food_unit") or {}).get("name"))
+        if basis != (100, "g"):
+            return {}
+        stored = {row["property_type"]["name"]: row["property_amount"] for row in food["properties"]}
         return {key: stored[kind] for key, kind in NUTRITION.items() if stored.get(kind) is not None}
 
     def gram_rows(self, name):
@@ -288,7 +301,7 @@ class Catalog:
             return len(singular(name) & singular(other)) / len(singular(name) | singular(other) or {""})
 
         sharing = [food["name"] for food in self.foods.values() if overlap(food["name"])]
-        close = [self.foods[match]["name"] for match in difflib.get_close_matches(name.lower(), self.foods, 3)]
+        close = difflib.get_close_matches(name, self.foods, 3)
         return sorted({*sharing, *close}, key=overlap, reverse=True)[:6]
 
 
@@ -301,13 +314,21 @@ def reject_unknown(given, allowed, where):
 def read_plan(path):
     plan = json.loads(Path(path).read_text())
     reject_unknown(plan, PLAN_KEYS, "plan")
-    for step in plan.get("steps") or []:
-        reject_unknown(step, STEP_KEYS, "step")
-        for row in step.get("ingredients") or []:
-            reject_unknown(row, INGREDIENT_KEYS, "ingredient")
+    if "steps" not in plan and set(plan) != {"foods"}:
+        sys.exit("a plan needs `steps`, or only `foods`")
+    steps = plan.get("steps") or []
+    rows = [row for step in steps for row in step.get("ingredients") or []]
+    for items, allowed, what in ((steps, STEP_KEYS, "step"), (rows, INGREDIENT_KEYS, "ingredient")):
+        for item in items:
+            reject_unknown(item, allowed, what)
+        ids = [item["id"] for item in items if item.get("id") is not None]
+        if len(ids) != len(set(ids)):
+            sys.exit(f"a {what} id is used twice. Leave out `id` on the copy.")
     for name, details in (plan.get("foods") or {}).items():
         reject_unknown(details, FOOD_KEYS, f"food {name}")
-        reject_unknown(details.get("nutrition") or {}, set(NUTRITION), f"nutrition of {name}")
+        nutrition = details.get("nutrition")
+        if nutrition and set(nutrition) != set(NUTRITION):
+            sys.exit(f"nutrition of {name} needs exactly: {', '.join(NUTRITION)}")
     return plan
 
 
@@ -322,6 +343,16 @@ def read_current(plan):
     if same_name:
         sys.exit(f"recipe '{plan['name']}' already exists (id {same_name[0]['id']}). Use `draft` to change it.")
     return None
+
+
+def fill_missing(plan, current):
+    """A field that the plan leaves out keeps its value; a new recipe must name its servings."""
+    old = to_plan(current) if current else {"description": "", "working_time": 0, "waiting_time": 0, "source_url": ""}
+    for field in (*RECIPE_FIELDS, "keywords"):
+        if plan.get(field) is None:
+            plan[field] = old.get(field)
+    if not plan["servings"]:
+        sys.exit("a new recipe needs `servings`")
 
 
 def by_id(rows, id, what):
@@ -402,12 +433,12 @@ def food_lines(plan, catalog):
             units[row["food"]] |= {row.get("unit")} if row.get("amount") else set()
     for name in dict.fromkeys([*plan["foods"], *units]):
         details = plan["foods"].get(name, {})
-        if name.lower() not in catalog.foods:
+        if not catalog.find(name):
             yield f"NEW FOOD {name} (similar: {', '.join(catalog.similar(name)) or 'none'})"
         old, new = catalog.nutrition(name), planned_nutrition(details)
         if new:
             yield f"{name}, per 100 g: {nutrition_text(old)} -> {nutrition_text(new)}"
-        elif len(old) < len(NUTRITION) and (units[name] or name.lower() not in catalog.foods):
+        elif len(old) < len(NUTRITION) and (units[name] or not catalog.find(name)):
             yield f"WARNING {name}: nutrition is not complete ({nutrition_text(old)})"
         old_grams, new_grams = catalog.grams(name), details.get("grams") or {}
         for unit, grams in new_grams.items():
@@ -464,8 +495,8 @@ def save_grams(food, grams, catalog):
 def save_foods(planned, catalog):
     property_types = {row["name"]: row for row in fetch_all("property-type")} if planned else {}
     for name, details in planned.items():
-        food = catalog.foods.get(name.lower()) or call("POST", "food/", {"name": name})
-        catalog.foods[name.lower()] = food
+        food = catalog.find(name) or call("POST", "food/", {"name": name})
+        catalog.foods[food["name"]] = food
         save_nutrition(food, details, catalog, property_types)
         save_grams(food, details.get("grams") or {}, catalog)
 
@@ -512,7 +543,9 @@ def command_list(_):
 
 def command_foods(arguments):
     catalog = Catalog()
-    found = [food for key, food in sorted(catalog.foods.items()) if arguments.text.lower() in key]
+    found = [
+        catalog.foods[name] for name in sorted(catalog.foods, key=str.lower) if arguments.text.lower() in name.lower()
+    ]
     for food in found:
         if not arguments.text:
             print(food["name"])
@@ -541,20 +574,29 @@ def command_backup(_):
     save_backup(fetch_recipes(), fetch_all("food"), fetch_all("unit-conversion"), "all")
 
 
+def use_current_names(recipe):
+    """Tandoor renames nested objects to the name it receives, so a restore must not send old names."""
+    rows = [row for step in recipe["steps"] for row in step["ingredients"]]
+    for key in ("food", "unit"):
+        names = {item["id"]: item["name"] for item in fetch_all(key)}
+        for row in rows:
+            if row[key]:
+                id, name = row[key]["id"], row[key]["name"]
+                row[key] = {"id": id, "name": names[id]} if id in names else {"name": name}
+    names = {item["id"]: item["name"] for item in fetch_all("keyword")} if recipe["keywords"] else {}
+    recipe["keywords"] = [{"name": names.get(item["id"], item["name"])} for item in recipe["keywords"]]
+
+
 def command_restore(arguments):
     backup = json.loads(Path(arguments.file).read_text())
     old = next((recipe for recipe in backup["recipes"] if recipe["id"] == arguments.id), None)
     if not old:
         sys.exit(f"recipe {arguments.id} is not in this backup")
     save_backup([call("GET", f"recipe/{arguments.id}/")], [], [], "before-restore")
-    current_names = {food["id"]: food["name"] for food in fetch_all("food")}
-    for row in (row for step in old["steps"] for row in step["ingredients"] if row["food"]):
-        # A food renamed since the backup keeps its new name; a deleted one is made again.
-        id, name = row["food"]["id"], row["food"]["name"]
-        row["food"] = {"id": id, "name": current_names[id]} if id in current_names else {"name": name}
+    use_current_names(old)
     body = {key: old[key] for key in (*RECIPE_FIELDS, "keywords", "steps")}
     save_recipe(body, arguments.id, to_plan(old))
-    print(f"recipe {arguments.id} restored and verified")
+    print(f"recipe {arguments.id} restored and verified. Food nutrition and gram weights are not restored.")
 
 
 def command_apply(arguments):
@@ -562,6 +604,8 @@ def command_apply(arguments):
     catalog = Catalog()
     has_recipe = "steps" in plan
     current = read_current(plan) if has_recipe else None
+    if has_recipe:
+        fill_missing(plan, current)
     with_stored_names(plan, catalog)
     print("\n".join(food_lines(plan, catalog)))
     if has_recipe:
@@ -571,7 +615,7 @@ def command_apply(arguments):
         print("\nPREVIEW ONLY, nothing saved. Add --go after Diego approves.")
         return
 
-    touched = [catalog.foods[name.lower()] for name in plan["foods"] if name.lower() in catalog.foods]
+    touched = [catalog.find(name) for name in plan["foods"] if catalog.find(name)]
     save_backup([current] if current else [], touched, catalog.conversions, f"recipe-{plan.get('id', 'new')}")
     save_foods(plan["foods"], catalog)
     if not has_recipe:
@@ -618,7 +662,9 @@ def usda_foods():
         for row in rows("food.csv")
     ]
     CACHE_DIR.mkdir(parents=True, exist_ok=True)
-    cached.write_text(json.dumps(foods))
+    partial = cached.with_suffix(".partial")
+    partial.write_text(json.dumps(foods))
+    partial.replace(cached)
     return foods
 
 

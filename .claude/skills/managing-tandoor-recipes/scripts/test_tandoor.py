@@ -16,6 +16,7 @@ GRAM = {"id": 3, "name": "g"}
 TSP = {"id": 12, "name": "tsp"}
 POUND = {"id": 6, "name": "lb"}
 CUMIN = {"id": 1, "name": "Cumin", "properties": []}
+PER_100_G = {"properties_food_amount": 100.0, "properties_food_unit": GRAM}
 TURKEY = {"id": 2, "name": "ground turkey", "properties": []}
 
 
@@ -84,6 +85,7 @@ class FakeTandoor:
                 "food": self.foods,
                 "unit": [GRAM, TSP, POUND],
                 "unit-conversion": self.conversions,
+                "keyword": [{"id": 5, "name": "dinner"}],
                 "property-type": [
                     {"id": 4, "name": "Calories"},
                     {"id": 1, "name": "Proteins"},
@@ -165,6 +167,8 @@ class ProblemTests(unittest.TestCase):
             "Bake at 400°F.",
             "Heat to 165F.",
             "Use a 9-inch pan.",
+            "Heat to 400 degrees F.",
+            "Heat to 400 degrees Fahrenheit.",
             'Cut 1" cubes.',
             "Add 8 oz.",
         ):
@@ -192,6 +196,9 @@ class ProblemTests(unittest.TestCase):
         self.assertProblem("Cumin is on step 1, but step 2 names it", checked)
         checked["steps"][1]["ingredients"] = [ingredient(902, CUMIN, 1, TSP)]
         self.assertEqual(tandoor.find_problems(checked), [])
+
+    def test_plurals(self):
+        self.assertEqual(tandoor.singular("Tomatoes berries eggs"), {"tomato", "berry", "egg"})
 
     def test_missing_link_time_and_enjoy(self):
         checked = recipe(source_url="", working_time=0)
@@ -294,6 +301,7 @@ class ApplyTests(WithFakeTandoor):
 
     def test_preview_warns_when_an_existing_food_cannot_be_counted(self):
         fake = self.use(recipe())
+        fake.foods[0].update(PER_100_G)
         fake.foods[0]["properties"] = [{"property_type": {"name": "Fats"}, "property_amount": 22}]
         path = self.plan_file({**self.draft(), "foods": {}})
         output = self.run_command("apply", path)
@@ -303,6 +311,7 @@ class ApplyTests(WithFakeTandoor):
 
     def test_preview_shows_replaced_nutrition(self):
         fake = self.use()
+        fake.foods[0].update(PER_100_G)
         fake.foods[0]["properties"] = [{"property_type": {"name": "Calories"}, "property_amount": 300}]
         new = {"kcal": 375, "protein": 18, "fat": 22, "carbs": 44}
         output = self.run_command("apply", self.plan_file({"foods": {"cumin": {"nutrition": new}}}))
@@ -312,6 +321,7 @@ class ApplyTests(WithFakeTandoor):
         self.use()
         plan = {
             "name": "Soup",
+            "servings": 2,
             "steps": [{"instruction": "Stir.", "ingredients": [{"food": "ground cumin", "amount": 1, "unit": "tsp"}]}],
         }
         self.assertIn("similar: Cumin", self.run_command("apply", self.plan_file(plan)))
@@ -320,7 +330,9 @@ class ApplyTests(WithFakeTandoor):
         self.use(recipe())
         self.assertIn("already exists", self.fails("apply", self.plan_file({"name": "chili", "steps": []})))
         steps = [{"instruction": "Stir.", "ingredients": [{"food": "Cumin", "amount": 1, "unit": "spoonful"}]}]
-        self.assertIn("unknown unit", self.fails("apply", self.plan_file({"name": "Soup", "steps": steps})))
+        self.assertIn(
+            "unknown unit", self.fails("apply", self.plan_file({"name": "Soup", "servings": 2, "steps": steps}))
+        )
         self.assertIn(
             "serving_count", self.fails("apply", self.plan_file({"name": "Soup", "serving_count": 2, "steps": []}))
         )
@@ -333,6 +345,7 @@ class ApplyTests(WithFakeTandoor):
 
     def test_foods_shows_stored_nutrition_and_grams(self):
         fake = self.use()
+        fake.foods[0].update(PER_100_G)
         fake.foods[0]["properties"] = [{"property_type": {"name": "Calories"}, "property_amount": 375.0}]
         fake.conversions = [
             {"food": CUMIN, "base_amount": 2, "base_unit": TSP, "converted_amount": 4.2, "converted_unit": GRAM}
@@ -346,6 +359,36 @@ class ApplyTests(WithFakeTandoor):
             {"food": CUMIN, "base_amount": 2, "base_unit": GRAM, "converted_amount": 1, "converted_unit": TSP}
         ]
         self.assertIn("1 tsp = 2 g", self.run_command("foods", "cumin"))
+
+    def test_left_out_fields_keep_their_value(self):
+        fake = self.use(recipe(keywords=[{"id": 5, "name": "dinner"}]))
+        plan = self.draft()
+        for field in ("servings", "source_url", "keywords"):
+            del plan[field]
+        plan["name"] = "New name"
+        self.assertIn("saved and verified", self.run_command("apply", self.plan_file(plan), "--go"))
+        self.assertEqual((fake.recipes[9]["servings"], fake.recipes[9]["keywords"]), (4, [{"name": "dinner"}]))
+
+    def test_stops_on_plans_that_would_be_misread(self):
+        fake = self.use(recipe())
+        plan = self.draft()
+        plan["steps"][1]["ingredients"] = [plan["steps"][0]["ingredients"][1]]
+        self.assertIn("used twice", self.fails("apply", self.plan_file(plan), "--go"))
+        self.assertIn("needs `steps`", self.fails("apply", self.plan_file({"id": 9, "source_url": "x"}), "--go"))
+        self.assertIn("servings", self.fails("apply", self.plan_file({"name": "Soup", "steps": []})))
+        partial = {"foods": {"Cumin": {"nutrition": {"protein": 5}}}}
+        self.assertIn("needs exactly", self.fails("apply", self.plan_file(partial), "--go"))
+        self.assertEqual(fake.writes, [])
+
+    def test_foods_that_differ_only_in_case(self):
+        fake = self.use(recipe())
+        fake.foods.append({"id": 3, "name": "cumin", "properties": []})
+        plan = self.draft()
+        plan["name"] = "New name"
+        self.run_command("apply", self.plan_file(plan), "--go")
+        self.assertEqual(fake.recipes[9]["steps"][0]["ingredients"][1]["food"]["id"], 1)
+        plan = {"foods": {"CUMIN": {"grams": {"tsp": 2}}}}
+        self.assertIn("exact name", self.fails("apply", self.plan_file(plan)))
 
     def test_food_only_plan(self):
         fake = self.use()
@@ -361,13 +404,14 @@ class ApplyTests(WithFakeTandoor):
         self.assertIn("restored and verified", self.run_command("restore", saved, 9))
         self.assertEqual(len(fake.recipes[9]["steps"]), 2)
 
-    def test_restore_does_not_rename_foods_back(self):
-        fake = self.use(recipe())
+    def test_restore_does_not_rename_back(self):
+        fake = self.use(recipe(keywords=[{"id": 5, "name": "diner"}]))
         self.run_command("backup")
         (saved,) = (self.folder / "cache").glob("*.json")
         fake.foods[0]["name"] = "Cumin seed"
         self.run_command("restore", saved, 9)
         self.assertEqual(fake.recipes[9]["steps"][0]["ingredients"][1]["food"], {"id": 1, "name": "Cumin seed"})
+        self.assertEqual(fake.recipes[9]["keywords"], [{"name": "dinner"}])
 
 
 class LoginTests(WithFakeTandoor):

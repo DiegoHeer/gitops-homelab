@@ -26,7 +26,7 @@ From the repo root, `T="python3 .claude/skills/managing-tandoor-recipes/scripts/
 | Nutrition and gram weights (USDA) | `$T usda "<words>"` |
 | Editable plan of a recipe | `$T draft <id> > <plan.json>` |
 | Preview, then save | `$T apply <plan.json>`, then the same with `--go` |
-| Undo | `$T restore <backup file> <id>` |
+| Undo a recipe change | `$T restore <backup file> <id>` |
 | Back up everything, before changing many recipes | `$T backup` |
 
 ## Workflow
@@ -58,7 +58,7 @@ From the repo root, `T="python3 .claude/skills/managing-tandoor-recipes/scripts/
 }
 ```
 
-- `foods` holds only foods that need nutrition or gram weights. `fdc_id` fills in the USDA values. Without a USDA match, use `"nutrition": {"kcal": 0, "protein": 0, "fat": 0, "carbs": 0}` per 100 g. A plan may hold only `foods`.
+- `foods` holds only foods that need nutrition or gram weights. `fdc_id` fills in the USDA values. Without a USDA match, use `"nutrition": {"kcal": 0, "protein": 0, "fat": 0, "carbs": 0}` per 100 g. A plan may hold only `foods`. `restore` does not undo food changes: put the old values, shown in the preview, in a new plan.
 - A draft has `id` on the recipe, steps and ingredients. Keep them, also when an ingredient moves to another step. New rows have no `id`. **A row or step that you leave out is removed.**
 
 ## Conventions
