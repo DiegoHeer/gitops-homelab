@@ -3,6 +3,75 @@
 All notable changes to this homelab are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versioning uses CalVer (`YYYY.MM.N`).
+## [2027.01.0] - 2027-01-01
+
+### Added
+
+- Services|Add: included deckview for sharing slide decks
+- Config|Add: ADR 0041 public DNS for *.local via Tailscale
+- Config|Add: ADR 0042 Pocket ID replaces Authelia as OIDC provider
+- Services|Add: included pocket_id OIDC provider next to authelia
+- Config|Add: added Pocket ID admin MCP server to .mcp.json
+- Services|Add: included anchor for personal notes
+- Services|Add: connected PriceBuddy login to Pocket ID
+- Services|Add: connected LaraPaper login to Pocket ID
+- Services|Add: connected Homarr login to Pocket ID
+- Services|Add: connected Tandoor login to Pocket ID
+- Services|Add: connected Radarr login to Pocket ID
+- Services|Add: connected Dozzle login to Pocket ID
+- Services|Add: included woonalert for rental home alerts
+
+### Changed
+
+- Config|Update: regenerate CHANGELOG for 2026.12.0
+- Services|Update: widened gluetun server pool to Amsterdam, Brussels and Frankfurt
+- Config|Update: added deckview OIDC client to authelia
+- Config|Update: listed outline in the README services table
+- Config|Update: bumped deckview to 1.1.0
+- Services|Update: moved pocket_id to the pocketid.dynabase.nl subdomain
+- Services|Migrate: moved linkding login from authelia to pocket_id
+- Services|Migrate: moved rustfs console login from authelia to pocket_id
+- Services|Migrate: moved grist login from authelia to pocket_id
+- Services|Migrate: moved outline login from authelia to pocket_id
+- Services|Migrate: moved deckview login from authelia to pocket_id
+- Config|Update: renamed the admins group to homelab in the rustfs comment
+- Config|Update: tracked pocket-id releases instead of authelia in glance
+- Config|Update: accepted ADR 0042 and superseded ADRs 0018 and 0031
+- Config|Update: raised the outline upload limit to 25 MB
+- Services|Update: disabled the pocket_id analytics heartbeat
+- Services|Refactor: removed the pocket_id proxy comments
+- Ansible|Update: replaced the rejected R2 key of the restore role with a read-only key
+- Services|Update: updated Radarr to 7.1.2
+- Services|Update: let Grimmory reach Pocket ID on the LAN
+- Services|Update: let Zerobyte trust Pocket ID
+- Services|Update: set woonalert to version 0.1.0
+- Services|Update: set woonalert to version 0.1.1
+- Services|Update: set woonalert to version 0.2.1
+- Services|Update: set woonalert to version 0.2.2
+- Services|Update: set woonalert to version 0.4.0
+- Services|Update: set woonalert to version 0.6.0
+- Services|Update: set woonalert to version 0.6.2
+
+### Fixed
+
+- Services|Fix: switched gluetun to its built-in healthcheck and Netherlands-only servers
+- Config|Fix: let deckview send its client secret in the token request body
+- Config|Fix: raised the traefik https read timeout to 600s
+- Infrastructure|Fix: lint job uses the cached galaxy roles instead of downloading them again
+- Infrastructure|Fix: molecule uses the cached galaxy roles instead of downloading them again
+- Services|Fix: logged real client IPs in pocket_id behind traefik and the tunnel
+- Services|Fix: gave pocket_id a writable cache folder
+- Ansible|Fix: restored backups without a repository lock so a read-only key works
+- Services|Fix: use https for the Zerobyte OIDC callback
+- Services|Fix: point the Beszel agent at the local hub address
+
+### Removed
+
+- Services|Remove: removed authelia now that every app logs in through pocket_id
+- Config|Remove: dropped OIDC_LOGOUT_URL from deckview, 1.1.2 ends the pocket_id session itself
+- Services|Remove: dropped anchor after trial
+- Services|Remove: removed romm and the games stack
+
 ## [2026.12.0] - 2026-12-01
 
 ### Added
