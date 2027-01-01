@@ -1,0 +1,28 @@
+services:
+  obsidian_couchdb:
+    container_name: obsidian_couchdb
+    image: couchdb:3.5.4
+    restart: unless-stopped
+    env_file: secrets.enc.env
+    volumes:
+      - /home/diego/services_data/notes/obsidian_couchdb/data:/opt/couchdb/data
+      # Not read-only: the entrypoint changes its owner and fails otherwise.
+      - ./couchdb/livesync.ini:/opt/couchdb/etc/local.d/livesync.ini
+    labels:
+      - "traefik.enable=true"
+      # Local only on purpose: devices away from home use Tailscale (ADR 0043).
+      - "traefik.http.routers.obsidian-couchdb.rule=Host(`livesync.local.dynabase.nl`)"
+      - "traefik.http.routers.obsidian-couchdb.entrypoints=https"
+      - "traefik.http.routers.obsidian-couchdb.tls=true"
+      - "traefik.http.services.obsidian-couchdb.loadbalancer.server.port=5984"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS -u \"$$COUCHDB_USER:$$COUCHDB_PASSWORD\" http://127.0.0.1:5984/_up"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
+
+networks:
+  default:
+    external: true
+    name: home_server_network

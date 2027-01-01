@@ -45,6 +45,11 @@
       "groupName": "networking stack"
     },
     {
+      "description": "Group updates per compose stack: notes",
+      "matchFileNames": ["services/notes/**"],
+      "groupName": "notes stack"
+    },
+    {
       "description": "Group updates per compose stack: photos",
       "matchFileNames": ["services/photos/**"],
       "groupName": "photos stack"

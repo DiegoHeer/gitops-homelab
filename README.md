@@ -22,7 +22,7 @@ Personal homelab deployed GitOps-style on Ubuntu. Three pillars:
 .doco-cd.yml        # Registry of DocoCD-managed stacks (one YAML doc per stack)
 .sops.yaml          # age recipient for services/**/*.enc.env
 bootstrap/gitops/   # DocoCD itself — Ansible-managed (can't redeploy itself)
-services/           # Docker Compose stacks (14 DocoCD-managed categories)
+services/           # Docker Compose stacks (12 DocoCD-managed categories)
 roles/              # Ansible roles: system, docker_host, restore
 playbooks/          # Playbooks: update_home_server.yml, restore_home_server.yml
 molecule/           # Ansible role testing (one scenario per role)
@@ -38,6 +38,7 @@ molecule/           # Ansible role testing (one scenario per role)
 | **Networking** | Traefik, Cloudflare Tunnel, Traefik–Pi-hole DNS sync |
 | **Monitoring** | Beszel (+ agent), Dozzle, Portracker |
 | **Storage** | Nextcloud + MariaDB, Rustfs |
+| **Notes** | CouchDB (Obsidian LiveSync) |
 | **Photos** | Immich (server + ML), Redis, PostgreSQL (VectorChord) |
 | **Tools** | IT-Tools, BentoPDF, Docuseal, Tandoor + PostgreSQL, Speedtest Tracker, ConvertX, Linkding, Woonalert |
 | **Collaboration** | Mattermost + PostgreSQL, Grist, Outline + PostgreSQL + Redis, DeckView |

@@ -49,6 +49,7 @@ All initial ADRs are `Accepted` as of 2026-04-18.
 | [0040](0040-rustfs-single-disk-mode.md) | RustFS runs in single-disk mode on the OS SSD | Accepted |
 | [0041](0041-public-dns-for-local-names-via-tailscale.md) | Public DNS points `*.local` at the server's Tailscale IP | Accepted |
 | [0042](0042-pocket-id-replaces-authelia.md) | Pocket ID replaces Authelia as the OIDC provider | Accepted |
+| [0043](0043-obsidian-livesync-and-claude-connector.md) | Obsidian notes sync through CouchDB, shared with a Claude connector | Accepted |
 
 ## Adding a new ADR
 
