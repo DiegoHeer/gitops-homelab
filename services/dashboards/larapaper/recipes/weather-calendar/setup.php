@@ -22,7 +22,7 @@ if (! $icsUrl) {
 $pollingUrls = [
     'https://graphdata.buienradar.nl/2.0/forecast/geo/Rain3Hour?lat=52.06&lon=4.33',
     'https://graphdata.buienradar.nl/2.0/forecast/geo/Rain24Hour?lat=52.06&lon=4.33',
-    'https://api.open-meteo.com/v1/forecast?latitude=52.0635&longitude=4.3271&models=knmi_seamless&timezone=Europe%2FAmsterdam&forecast_days=3'
+    'https://api.open-meteo.com/v1/forecast?latitude=52.06&longitude=4.33&models=knmi_seamless&timezone=Europe%2FAmsterdam&forecast_days=3'
         .'&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m,relative_humidity_2m,is_day'
         .'&hourly=temperature_2m,weather_code,precipitation_probability'
         .'&daily=weather_code,temperature_2m_min,temperature_2m_max,precipitation_probability_max,wind_gusts_10m_max',
