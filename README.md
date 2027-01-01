@@ -350,3 +350,9 @@ uv run ansible-vault edit roles/<role>/vars/main/vault.yml
 - Healthchecks on every service (curl/wget, 30s interval, 10s timeout).
 - Restart policy: `unless-stopped`.
 - Env from `env_file: secrets.enc.env` (or per-service `.enc.env`).
+
+---
+
+## License
+
+[MIT](LICENSE)
