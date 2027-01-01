@@ -12,8 +12,8 @@ $event = static fn (string $title, string $start, string $end, ?string $location
     'all_day' => $allDay,
 ], static fn ($value): bool => $value !== null);
 
-$work = 'Odido Hoofdkantoor, Waldorpstraat 60, 2521 CC Den Haag, Nederland';
-$depot = 'Troostwijk Auctions - locatie Loon op Zand, De Hoogt 42, 5175 AX Loon op Zand, Netherlands';
+$work = 'Kantoor, Kalverstraat 1, 1012 NX Amsterdam, Nederland';
+$depot = 'Museum - locatie Utrecht, Domplein 9, 3512 JC Utrecht, Netherlands';
 $workWeek = [
     $event('Work', '2027-01-04 09:30', '2027-01-04 18:00', $work),
     $event('Work', '2027-01-05 09:30', '2027-01-05 18:00', $work),
@@ -26,9 +26,9 @@ $found = $trip(['ical' => [...$workWeek, $pickup]], $evening);
 check('trip_found', $found !== null
     && $found['title'] === 'Pickup'
     && $found['location'] === $depot
-    && $found['place'] === 'Loon op Zand · De Hoogt 42'
-    && $found['postcode'] === '5175AX'
-    && $found['number'] === '42'
+    && $found['place'] === 'Utrecht · Domplein 9'
+    && $found['postcode'] === '3512JC'
+    && $found['number'] === '9'
     && $found['start'] == amsterdam('2027-01-05 09:00'), json_encode($found));
 
 check('trip_skips_regular', $trip(['ical' => $workWeek], $evening) === null);
@@ -36,9 +36,9 @@ $twice = [$pickup, $event('Again', '2027-01-20 09:00', '2027-01-20 10:00', $depo
 check('trip_allows_second_visit', $title($trip(['ical' => $twice], $evening)) === 'Pickup');
 
 $spellings = [
-    $event('Gym', '2027-01-05 10:00', '2027-01-05 12:00', 'Beest Boulders, Waldorpstraat 15F, 2521 CA Den Haag, Nederland'),
-    $event('Gym', '2027-01-12 10:00', '2027-01-12 12:00', 'Waldorpstraat 15f, 2521CA The Hague'),
-    $event('Gym', '2027-01-19 10:00', '2027-01-19 12:00', 'BEEST, Waldorpstraat 15F,  2521 CA Den Haag'),
+    $event('Gym', '2027-01-05 10:00', '2027-01-05 12:00', 'Sporthal, Kerkstraat 15F, 1017 GA Amsterdam, Nederland'),
+    $event('Gym', '2027-01-12 10:00', '2027-01-12 12:00', 'Kerkstraat 15 f, 1017GA Amsterdam'),
+    $event('Gym', '2027-01-19 10:00', '2027-01-19 12:00', 'SPORTHAL, Kerkstraat 15F,  1017 GA Amsterdam'),
 ];
 check('trip_regular_ignores_spelling', $trip(['ical' => $spellings], $evening) === null);
 $noPostcode = [
@@ -66,10 +66,12 @@ check('trip_no_calendar', $trip([], $evening) === null);
 
 $plain = $trip(['ical' => [$event('Lunch', '2027-01-05 12:00', '2027-01-05 13:00', "Utrecht Centraal, Utrecht")]], $evening);
 check('trip_place_without_postcode', $plain['place'] === 'Utrecht Centraal' && $plain['postcode'] === null && $plain['number'] === null, json_encode($plain));
-$multiline = $trip(['ical' => [$event('Lunch', '2027-01-05 12:00', '2027-01-05 13:00', "Depot\nDe Hoogt 42\n5175 AX Loon op Zand")]], $evening);
-check('trip_multiline_location', $multiline['postcode'] === '5175AX' && $multiline['number'] === '42', json_encode($multiline));
+$multiline = $trip(['ical' => [$event('Lunch', '2027-01-05 12:00', '2027-01-05 13:00', "Museum\nDomplein 9\n3512 JC Utrecht")]], $evening);
+check('trip_multiline_location', $multiline['postcode'] === '3512JC' && $multiline['number'] === '9', json_encode($multiline));
 check('trip_skips_online_meeting', $trip(['ical' => [$event('Call', '2027-01-05 10:00', '2027-01-05 11:00', 'https://meet.example.com/abc')]], $evening) === null);
 check('trip_lists_all_candidates', array_column($trips(['ical' => [
     $event('Flight', '2027-01-05 12:00', '2027-01-05 20:00', 'Madrid MAD'), $pickup,
     $event('Too far ahead', '2027-01-07 12:00', '2027-01-07 20:00', 'Utrecht Centraal'),
 ]], $evening), 'title') === ['Pickup', 'Flight']);
+$range = $trip(['ical' => [$event('Lunch', '2027-01-05 12:00', '2027-01-05 13:00', 'Kerkstraat 12-3, 1017 GA Amsterdam')]], $evening);
+check('trip_number_before_addition', $range['number'] === '12', json_encode($range));

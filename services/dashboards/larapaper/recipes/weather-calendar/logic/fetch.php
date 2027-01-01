@@ -10,7 +10,7 @@ return static function (string $url, array $query): ?array {
 
     try {
         $response = \Illuminate\Support\Facades\Http::withUserAgent('trmnl-trip-screen/1.0 (https://github.com/DiegoHeer/gitops-homelab)')
-            ->timeout(8)
+            ->timeout(4)
             ->get($url, $query);
         $answer = $response->successful() ? $response->json() : null;
     } catch (\Illuminate\Http\Client\ConnectionException) {
@@ -20,7 +20,7 @@ return static function (string $url, array $query): ?array {
     $expires = match (true) {
         ! is_array($answer) => now()->addMinutes(2),
         str_ends_with($url, '/plan') => now()->addMinutes(10),
-        default => now()->addDays(7),
+        default => now()->addDay(),
     };
     $answer = is_array($answer) ? $answer : null;
     \Illuminate\Support\Facades\Cache::put($key, ['answer' => $answer], $expires);

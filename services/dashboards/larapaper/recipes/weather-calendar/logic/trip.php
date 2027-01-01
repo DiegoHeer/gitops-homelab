@@ -14,12 +14,12 @@ return static function (array $ical, DateTimeImmutable $now): array {
                 continue;
             }
             $street = trim($match[1]) !== '' ? trim($match[1]) : ($parts[$index - 1] ?? '');
-            preg_match_all('/\d+[a-zA-Z]?\b/', $street, $numbers);
+            preg_match_all('/(?<![-\d])\d+(?:\s?[a-zA-Z])?\b/', $street, $numbers);
 
             return [
                 'place' => implode(' · ', array_filter([trim($match[4]), $street])),
                 'postcode' => $match[2].$match[3],
-                'number' => $numbers[0] === [] ? null : strtoupper(end($numbers[0])),
+                'number' => $numbers[0] === [] ? null : strtoupper(str_replace(' ', '', end($numbers[0]))),
             ];
         }
 

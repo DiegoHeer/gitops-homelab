@@ -33,6 +33,8 @@ about 100 m and kept in the recipes' SOPS file.
 - `+` The logic stays in tested PHP closures; both screens share it.
 - `−` A click in the last 2 minutes before a timer call refreshes the normal
   screen instead; click again.
+- `−` A device retry soon after a failed download looks like a click, so the trip
+  screen can show without one. The next call brings the normal screen back.
 - `−` Changing the 15-minute refresh interval means changing the 13 minutes too.
 - `−` The start point and event addresses go to Transitous; postcode and house
   number go to PDOK.

@@ -10,7 +10,7 @@ $rows = $options($plans, $start, new DateTimeImmutable('2027-01-04 19:00', $tz))
 $lateRows = $options($plans, $start, new DateTimeImmutable('2027-01-05 07:10', $tz));
 
 $route = static fn (array $rows, array $trip = []): array => ['TRIP_ROUTE' => [
-    'trip' => $trip + ['title' => 'Pickup of parts', 'place' => 'Loon op Zand · De Hoogt 42', 'start' => '2027-01-05 09:00'],
+    'trip' => $trip + ['title' => 'Pickup of parts', 'place' => 'Utrecht · Domplein 9', 'start' => '2027-01-05 09:00'],
     'rows' => $rows,
 ]];
 $manySteps = $rows;

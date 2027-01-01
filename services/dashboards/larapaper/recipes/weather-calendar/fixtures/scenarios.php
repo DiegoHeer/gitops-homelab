@@ -82,7 +82,7 @@ $agenda = ['IDX_4' => ['ical' => [
     $event('Odido: werk', '2026-11-03 09:30', '2026-11-03 18:00', $work),
 ]]];
 
-$depotTrip = $event('Pickup of parts', '2026-10-29 15:00', '2026-10-29 16:00', 'Depot, De Hoogt 42, 5175 AX Loon op Zand');
+$depotTrip = $event('Pickup of parts', '2026-10-29 15:00', '2026-10-29 16:00', 'Museum, Domplein 9, 3512 JC Utrecht');
 $withTrip = static fn (array $rows): array => [
     'IDX_4' => ['ical' => [$depotTrip, ...$agenda['IDX_4']['ical']]],
     'TRIP_ROUTE' => ['trip' => ['title' => 'Pickup of parts', 'start' => '2026-10-29 15:00'], 'rows' => $rows],
