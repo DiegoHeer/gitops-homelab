@@ -38,7 +38,7 @@ molecule/           # Ansible role testing (one scenario per role)
 | **Networking** | Traefik, Cloudflare Tunnel, Traefik–Pi-hole DNS sync |
 | **Monitoring** | Beszel (+ agent), Dozzle, Portracker |
 | **Storage** | Nextcloud + MariaDB, Rustfs |
-| **Notes** | CouchDB (Obsidian LiveSync) |
+| **Notes** | CouchDB (Obsidian LiveSync), Obsidian MCP connector |
 | **Photos** | Immich (server + ML), Redis, PostgreSQL (VectorChord) |
 | **Tools** | IT-Tools, BentoPDF, Docuseal, Tandoor + PostgreSQL, Speedtest Tracker, ConvertX, Linkding, Woonalert |
 | **Collaboration** | Mattermost + PostgreSQL, Grist, Outline + PostgreSQL + Redis, DeckView |

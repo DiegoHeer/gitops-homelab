@@ -23,6 +23,45 @@ services:
       retries: 3
       start_period: 20s
 
+  obsidian_mcp:
+    container_name: obsidian_mcp
+    image: ghcr.io/es617/obsidian-sync-mcp:v0.16.2
+    restart: unless-stopped
+    # READ_FOLDERS is in the secrets file, because this repo is public and it names private folders.
+    env_file: secrets.enc.env
+    environment:
+      - COUCHDB_URL=http://obsidian_couchdb:5984
+      - COUCHDB_DATABASE=obsidiannotes
+      - COUCHDB_OBFUSCATE_PROPERTIES=true
+      - VAULT_NAME=Notes
+      - BASE_URL=https://obsidian-mcp.dynabase.nl
+      - DATA_DIR=/data
+      - DISPLAY_TIMEZONE=Europe/Amsterdam
+      # No delete permission, which also blocks moving notes.
+      - WRITE_FOLDERS=/:create+update
+    volumes:
+      - /home/diego/services_data/notes/obsidian_mcp:/data
+    depends_on:
+      obsidian_couchdb:
+        condition: service_healthy
+    labels:
+      - "traefik.enable=true"
+      # Public on purpose: Claude connects from Anthropic's servers. Protected by MCP_AUTH_TOKEN.
+      - "traefik.http.routers.obsidian-mcp-external.rule=Host(`obsidian-mcp.dynabase.nl`)"
+      - "traefik.http.routers.obsidian-mcp-external.entrypoints=https"
+      - "traefik.http.routers.obsidian-mcp-external.tls=true"
+      - "traefik.http.services.obsidian-mcp.loadbalancer.server.port=8787"
+    healthcheck:
+      test:
+        - "CMD"
+        - "node"
+        - "-e"
+        - "fetch('http://127.0.0.1:8787/.well-known/oauth-authorization-server').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+
 networks:
   default:
     external: true
