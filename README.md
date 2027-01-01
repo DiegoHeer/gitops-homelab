@@ -38,7 +38,7 @@ molecule/           # Ansible role testing (one scenario per role)
 | **Networking** | Traefik, Cloudflare Tunnel, Traefik–Pi-hole DNS sync |
 | **Monitoring** | Beszel (+ agent), Dozzle, Portracker |
 | **Storage** | Nextcloud + MariaDB, Rustfs |
-| **Notes** | CouchDB (Obsidian LiveSync) |
+| **Notes** | CouchDB (Obsidian LiveSync), Obsidian MCP connector |
 | **Photos** | Immich (server + ML), Redis, PostgreSQL (VectorChord) |
 | **Tools** | IT-Tools, BentoPDF, Docuseal, Tandoor + PostgreSQL, Speedtest Tracker, ConvertX, Linkding, Woonalert |
 | **Collaboration** | Mattermost + PostgreSQL, Grist, Outline + PostgreSQL + Redis, DeckView |
@@ -108,6 +108,10 @@ hostname — no Cloudflare dashboard work (see [ADR 0019](docs/adr/0019-wildcard
   The tunnel's wildcard ingress routes it to Traefik, and `herald`
   auto-creates the proxied Cloudflare DNS record (see [ADR 0036](docs/adr/0036-herald-replaces-cloudflare-companion.md))
   — no dashboard, no manual DNS.
+- **Public for a Claude connector**: also add the host to the Cloudflare WAF skip rule
+  `Allow Anthropic claude.ai MCP connector`. Without it, the continent block stops Anthropic's servers.
+  For `obsidian-mcp`, the block rule also limits the login page to the Netherlands, because its wrong-password
+  lockout counts attempts from everyone together.
 
 Because `*.dynabase.nl` is a catch-all to Traefik, **any** bare-hostname router is
 immediately public — review exposure at PR time. Unmatched public hostnames 404.
