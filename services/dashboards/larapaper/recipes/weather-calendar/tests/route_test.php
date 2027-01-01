@@ -58,3 +58,5 @@ check('route_no_trips', $route([], $from, $now, logic('options'), $fake([], $cal
 
 $abroadFirst = $route([$station, $depot], $from, $now, logic('options'), $fake(['geocode' => [['country' => 'BR', 'lat' => -12.9, 'lon' => -38.3]], 'pdok' => $pdok, '/plan' => $planner], $calls));
 check('route_skips_to_next_trip', $abroadFirst['trip'] === $depot && count($abroadFirst['rows']) === 4);
+$broken = $route([$depot], $from, $now, logic('options'), $fake(['pdok' => $pdok, '/plan' => ['itineraries' => [['startTime' => 'nope']]]], $calls));
+check('route_malformed_answer_is_empty', $broken['trip'] === $depot && $broken['rows'] === []);

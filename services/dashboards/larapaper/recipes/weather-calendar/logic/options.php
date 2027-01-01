@@ -17,7 +17,7 @@ return static function (array $plans, DateTimeImmutable $start, DateTimeImmutabl
     $duration = static function (int $total): string {
         [$hours, $rest] = [intdiv($total, 60), $total % 60];
 
-        return trim(($hours > 0 ? "{$hours} h " : '').($rest > 0 ? ($hours > 0 ? $rest : "{$rest} min") : ''));
+        return $hours > 0 ? sprintf('%d h %02d', $hours, $rest) : "{$rest} min";
     };
 
     $step = static function (array $leg, DateTimeImmutable $at) use ($modes, $local, $minutes): array {

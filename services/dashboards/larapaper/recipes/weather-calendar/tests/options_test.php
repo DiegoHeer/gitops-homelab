@@ -23,6 +23,7 @@ check('options_steps', array_map(static fn (array $s): string => "{$s['mode']}|{
 check('options_order', $leaves($rows) === ['07:08', '07:07', '06:44', '07:14'], json_encode($leaves($rows)));
 check('options_one_late', $rows[3]['leave'] === '07:14' && $rows[3]['arrive'] === '09:10' && $rows[3]['lateMinutes'] === 10, json_encode($rows[3]));
 check('options_max_four', count($rows) === 4);
+check('options_duration_pads_minutes', $options(['bike' => [], 'noBike' => [], 'late' => $plans['late']], $start, amsterdam('2027-01-05 07:40'))[0]['duration'] === '2 h 07');
 
 $bikes = $answer(
     $trip($leg('BIKE', '2027-01-05T07:00:00Z', '2027-01-05T07:10:00Z'), $leg('BUS', '2027-01-05T07:10:00Z', '2027-01-05T07:50:00Z')),

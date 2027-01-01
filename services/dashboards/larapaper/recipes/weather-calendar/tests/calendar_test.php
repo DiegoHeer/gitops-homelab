@@ -91,3 +91,16 @@ check('calendar_utc_now_uses_amsterdam_day', $result['groups'][0]['label'] === '
 
 $result = $calendar(['error' => 'Failed to fetch data'], $now);
 check('calendar_failed_source', $result['ok'] === false && $result['groups'] === [], json_encode($result));
+
+$hinted = $calendar(['ical' => [
+    $event('Pickup', '2026-10-29 10:00', '2026-10-29 11:00', 'Depot'),
+    $event('Pickup', '2026-10-30 10:00', '2026-10-30 11:00', 'Depot'),
+    $event('Other', '2026-10-30 10:00', '2026-10-30 11:00'),
+]], $now, hint: ['title' => 'Pickup', 'start' => amsterdam('2026-10-30 10:00'), 'text' => 'Press button: route']);
+$hints = [];
+foreach ($hinted['groups'] as $group) {
+    foreach ($group['events'] as $item) {
+        $hints[] = $item['title'].':'.$item['hint'];
+    }
+}
+check('calendar_hint_on_right_event', $hints === ['Pickup:', 'Pickup:Press button: route', 'Other:'], json_encode($hints));

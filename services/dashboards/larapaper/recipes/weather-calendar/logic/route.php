@@ -42,9 +42,13 @@ return static function (array $trips, string $from, DateTimeImmutable $now, call
     };
 
     foreach ($trips as $trip) {
-        $to = $locate($trip);
-        if ($to !== false) {
-            return ['trip' => $trip, 'rows' => $to === null ? [] : $planRoutes($trip, $to)];
+        try {
+            $to = $locate($trip);
+            if ($to !== false) {
+                return ['trip' => $trip, 'rows' => $to === null ? [] : $planRoutes($trip, $to)];
+            }
+        } catch (Throwable) {
+            return ['trip' => $trip, 'rows' => []];
         }
     }
 

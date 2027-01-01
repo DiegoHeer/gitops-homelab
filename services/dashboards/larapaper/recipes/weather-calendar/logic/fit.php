@@ -7,7 +7,7 @@ return static function (array $groups, int $budget): array {
         $headerCost = $fitted === [] ? 30 : 34;
         $events = [];
         foreach ($group['events'] as $event) {
-            $cost = ($events === [] ? $headerCost : 0) + ($event['place'] ? 58 : 43);
+            $cost = ($events === [] ? $headerCost : 0) + ($event['place'] ? 58 : 43) + (($event['hint'] ?? null) ? 26 : 0);
             if ($cost > $budget) {
                 break;
             }

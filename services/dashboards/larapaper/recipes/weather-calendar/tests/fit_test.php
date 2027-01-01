@@ -24,3 +24,8 @@ check(
 
 $result = $fit($groups, 100);
 check('fit_drops_header_without_events', array_column($result, 'label') === ['Next Up'], json_encode($result));
+
+$hintRow = ['title' => 'A', 'place' => 'P', 'time' => 'T', 'hint' => 'Press button: route'];
+$hintGroups = [['label' => 'Today', 'events' => [$hintRow, ['hint' => null] + $hintRow]]];
+check('fit_counts_hint', count(logic('fit')($hintGroups, 30 + 58 + 26 + 58)[0]['events']) === 2
+    && count(logic('fit')($hintGroups, 30 + 58 + 26 + 57)[0]['events']) === 1);
