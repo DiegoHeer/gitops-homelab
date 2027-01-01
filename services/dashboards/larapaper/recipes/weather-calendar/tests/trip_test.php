@@ -1,6 +1,7 @@
 <?php
 
-$trip = logic('trip');
+$trips = logic('trip');
+$trip = static fn (array $ical, DateTimeImmutable $now): ?array => $trips($ical, $now)[0] ?? null;
 $evening = amsterdam('2027-01-04 19:00');
 
 $event = static fn (string $title, string $start, string $end, ?string $location = null, bool $allDay = false): array => array_filter([
@@ -67,3 +68,8 @@ $plain = $trip(['ical' => [$event('Lunch', '2027-01-05 12:00', '2027-01-05 13:00
 check('trip_place_without_postcode', $plain['place'] === 'Utrecht Centraal' && $plain['postcode'] === null && $plain['number'] === null, json_encode($plain));
 $multiline = $trip(['ical' => [$event('Lunch', '2027-01-05 12:00', '2027-01-05 13:00', "Depot\nDe Hoogt 42\n5175 AX Loon op Zand")]], $evening);
 check('trip_multiline_location', $multiline['postcode'] === '5175AX' && $multiline['number'] === '42', json_encode($multiline));
+check('trip_skips_online_meeting', $trip(['ical' => [$event('Call', '2027-01-05 10:00', '2027-01-05 11:00', 'https://meet.example.com/abc')]], $evening) === null);
+check('trip_lists_all_candidates', array_column($trips(['ical' => [
+    $event('Flight', '2027-01-05 12:00', '2027-01-05 20:00', 'Madrid MAD'), $pickup,
+    $event('Too far ahead', '2027-01-07 12:00', '2027-01-07 20:00', 'Utrecht Centraal'),
+]], $evening), 'title') === ['Pickup', 'Flight']);

@@ -1,7 +1,7 @@
 <?php
 
-// The next trip worth a route: a timed event, at a place that is not a regular one, from 18:00 the evening before.
-return static function (array $ical, DateTimeImmutable $now): ?array {
+// Trips worth a route, soonest first: timed events at a place that is not a regular one, from 18:00 the evening before.
+return static function (array $ical, DateTimeImmutable $now): array {
     $tz = new DateTimeZone('Europe/Amsterdam');
     $regularFrom = 3;
     $now = $now->setTimezone($tz);
@@ -29,7 +29,7 @@ return static function (array $ical, DateTimeImmutable $now): ?array {
     $events = [];
     foreach ($ical['ical'] ?? [] as $event) {
         $location = trim((string) ($event['LOCATION'] ?? ''));
-        if ($location === '' || ($event['all_day'] ?? false)) {
+        if ($location === '' || str_contains($location, '://') || ($event['all_day'] ?? false)) {
             continue;
         }
         try {
@@ -50,14 +50,11 @@ return static function (array $ical, DateTimeImmutable $now): ?array {
     }
 
     $visits = array_count_values(array_column($events, 'key'));
-    $trips = array_filter($events, static fn (array $event): bool => $event['start'] > $now && $visits[$event['key']] < $regularFrom);
+    $isTrip = static fn (array $event): bool => $visits[$event['key']] < $regularFrom
+        && $event['start'] > $now
+        && $now >= $event['start']->modify('-1 day')->setTime(18, 0);
+    $trips = array_filter($events, $isTrip);
     usort($trips, static fn (array $a, array $b): int => $a['start'] <=> $b['start']);
 
-    $next = $trips[0] ?? null;
-    if ($next === null || $now < $next['start']->modify('-1 day')->setTime(18, 0)) {
-        return null;
-    }
-    unset($next['key']);
-
-    return $next;
+    return array_map(static fn (array $trip): array => array_diff_key($trip, ['key' => 1]), $trips);
 };
