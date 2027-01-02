@@ -16,6 +16,7 @@ services:
     volumes:
       - /media/hd2/data:/data
       - /home/diego/services_data/media/jellyfin/config:/config
+    devices:
       - /dev/dri:/dev/dri
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8096"]
